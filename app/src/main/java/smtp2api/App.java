@@ -71,8 +71,7 @@ public class App {
                         MimeMessage message = new MimeMessage(session, data);
 
                         String subject = message.getSubject();
-                        Object content = message.getContent();
-                        String body = extractText(content);
+                        String body = extractText(message);
 
                         logger.info("Email received from: {}", from);
                         logger.info("Recipient: {}", recipient);
@@ -142,43 +141,49 @@ public class App {
         return properties;
     }
 
-    private static String extractText(Object content) throws Exception {
-        if (content == null) {
+    private static String extractText(Part part) throws Exception {
+        if (part == null) {
             return "";
         }
+        if (part.isMimeType("text/plain")) {
+            return readStream(part.getInputStream());
+        } else if (part.isMimeType("text/html")) {
+            return readStream(part.getInputStream());
+        } else if (part.isMimeType("multipart/*")) {
+            Object content = part.getContent();
+            if (content instanceof Multipart) {
+                Multipart mp = (Multipart) content;
+                StringBuilder plainText = new StringBuilder();
+                StringBuilder htmlText = new StringBuilder();
+                for (int i = 0; i < mp.getCount(); i++) {
+                    BodyPart bp = mp.getBodyPart(i);
+                    if (bp.isMimeType("text/plain")) {
+                        plainText.append(readStream(bp.getInputStream())).append('\n');
+                    } else if (bp.isMimeType("text/html")) {
+                        htmlText.append(readStream(bp.getInputStream())).append('\n');
+                    } else if (bp.isMimeType("multipart/*")) {
+                        String nested = extractText(bp);
+                        if (nested != null && !nested.isEmpty()) {
+                            plainText.append(nested).append('\n');
+                        }
+                    }
+                }
+                if (plainText.length() > 0) {
+                    return plainText.toString().trim();
+                }
+                return htmlText.toString().trim();
+            }
+        }
+        
+        // Fallback
+        Object content = part.getContent();
         if (content instanceof String) {
             return (String) content;
         }
-        if (content instanceof MimeMultipart) {
-            return getTextFromMimeMultipart((MimeMultipart) content);
+        if (content instanceof InputStream) {
+            return readStream((InputStream) content);
         }
-        if (content instanceof Multipart) {
-            return getTextFromMimeMultipart((MimeMultipart) content);
-        }
-        return content.toString();
-    }
-
-    private static String getTextFromMimeMultipart(MimeMultipart mimeMultipart) throws Exception {
-        StringBuilder plainText = new StringBuilder();
-        StringBuilder htmlText = new StringBuilder();
-        int count = mimeMultipart.getCount();
-        for (int i = 0; i < count; i++) {
-            BodyPart bodyPart = mimeMultipart.getBodyPart(i);
-            if (bodyPart.isMimeType("text/plain")) {
-                plainText.append(bodyPart.getContent().toString()).append('\n');
-            } else if (bodyPart.isMimeType("text/html")) {
-                htmlText.append(bodyPart.getContent().toString()).append('\n');
-            } else if (bodyPart.getContent() instanceof MimeMultipart) {
-                String nested = getTextFromMimeMultipart((MimeMultipart) bodyPart.getContent());
-                if (nested != null && !nested.isEmpty()) {
-                    plainText.append(nested).append('\n');
-                }
-            }
-        }
-        if (plainText.length() > 0) {
-            return plainText.toString().trim();
-        }
-        return htmlText.toString().trim();
+        return content != null ? content.toString() : "";
     }
 
     private static class ResponseData {
@@ -315,9 +320,10 @@ public class App {
             StringBuilder builder = new StringBuilder();
             String line;
             while ((line = reader.readLine()) != null) {
-                builder.append(line);
+                builder.append(line).append('\n');
             }
-            return builder.toString();
+            String result = builder.toString();
+            return result.isEmpty() ? result : result.substring(0, result.length() - 1);
         }
     }
 
