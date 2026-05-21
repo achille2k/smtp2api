@@ -83,7 +83,7 @@ public class App {
                         mailMap.put("from", from);
                         mailMap.put("to", recipient);
                         mailMap.put("subject", subject);
-                        mailMap.put("body", body);
+                        mailMap.put("content", body);
 
                         String jsonPayload = new ObjectMapper().writeValueAsString(mailMap);
                         logger.debug("Payload: {}", jsonPayload);
