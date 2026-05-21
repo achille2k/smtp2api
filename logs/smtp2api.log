@@ -1,40 +1,85 @@
-2026-04-12 11:13:35.009 [main] INFO  smtp2api.App - Configuration loaded from classpath (JAR)
-2026-04-12 11:13:35.011 [main] INFO  smtp2api.App - ========================================
-2026-04-12 11:13:35.011 [main] INFO  smtp2api.App - Starting SMTP to API v1.0.0
-2026-04-12 11:13:35.013 [main] INFO  smtp2api.App - ========================================
-2026-04-12 11:13:35.013 [main] INFO  smtp2api.App - Log directory: C:\Users\Microsoft\Documents\GitHub\smtp2api\logs
-2026-04-12 11:13:35.013 [main] INFO  smtp2api.App - Log file: C:\Users\Microsoft\Documents\GitHub\smtp2api\logs\smtp2api.log
-2026-04-12 11:13:35.044 [main] INFO  smtp2api.App - SMTP Server is running on port 25...
-2026-04-12 11:13:35.045 [main] INFO  smtp2api.App - Listening for incoming emails...
-2026-04-13 13:42:57.646 [main] INFO  smtp2api.App - Configuration loaded from classpath (JAR)
-2026-04-13 13:42:57.647 [main] INFO  smtp2api.App - ========================================
-2026-04-13 13:42:57.648 [main] INFO  smtp2api.App - Starting SMTP to API v1.0.0
-2026-04-13 13:42:57.648 [main] INFO  smtp2api.App - ========================================
-2026-04-13 13:42:57.649 [main] INFO  smtp2api.App - Log directory: C:\Users\KC01\Documents\GitHub\smtp2api\logs
-2026-04-13 13:42:57.649 [main] INFO  smtp2api.App - Log file: C:\Users\KC01\Documents\GitHub\smtp2api\logs\smtp2api.log
-2026-04-13 13:42:57.672 [main] INFO  smtp2api.App - SMTP Server is running on port 1025...
-2026-04-13 13:42:57.672 [main] INFO  smtp2api.App - Listening for incoming emails...
-2026-04-13 13:52:36.517 [main] INFO  smtp2api.App - Configuration loaded from classpath (JAR)
-2026-04-13 13:52:36.519 [main] INFO  smtp2api.App - ========================================
-2026-04-13 13:52:36.519 [main] INFO  smtp2api.App - Starting SMTP to API v1.0.0
-2026-04-13 13:52:36.519 [main] INFO  smtp2api.App - ========================================
-2026-04-13 13:52:36.519 [main] INFO  smtp2api.App - Log directory: C:\Users\KC01\Documents\GitHub\smtp2api\logs
-2026-04-13 13:52:36.519 [main] INFO  smtp2api.App - Log file: C:\Users\KC01\Documents\GitHub\smtp2api\logs\smtp2api.log
-2026-04-13 13:52:36.546 [main] INFO  smtp2api.App - SMTP Server is running on port 1025...
-2026-04-13 13:52:36.546 [main] INFO  smtp2api.App - Listening for incoming emails...
-2026-04-13 13:59:05.700 [main] INFO  smtp2api.App - Configuration loaded from classpath (JAR)
-2026-04-13 13:59:05.703 [main] INFO  smtp2api.App - ========================================
-2026-04-13 13:59:05.703 [main] INFO  smtp2api.App - Starting SMTP to API v1.0.0
-2026-04-13 13:59:05.703 [main] INFO  smtp2api.App - ========================================
-2026-04-13 13:59:05.703 [main] INFO  smtp2api.App - Log directory: C:\Users\KC01\Documents\GitHub\smtp2api\logs
-2026-04-13 13:59:05.703 [main] INFO  smtp2api.App - Log file: C:\Users\KC01\Documents\GitHub\smtp2api\logs\smtp2api.log
-2026-04-13 13:59:05.732 [main] INFO  smtp2api.App - SMTP Server is running on port 1025...
-2026-04-13 13:59:05.732 [main] INFO  smtp2api.App - Listening for incoming emails...
-2026-04-13 18:00:10.575 [main] INFO  smtp2api.App - Configuration loaded from classpath (JAR)
-2026-04-13 18:00:10.577 [main] INFO  smtp2api.App - ========================================
-2026-04-13 18:00:10.577 [main] INFO  smtp2api.App - Starting SMTP to API v1.0.0
-2026-04-13 18:00:10.577 [main] INFO  smtp2api.App - ========================================
-2026-04-13 18:00:10.577 [main] INFO  smtp2api.App - Log directory: C:\Users\KC01\Documents\GitHub\smtp2api\logs
-2026-04-13 18:00:10.577 [main] INFO  smtp2api.App - Log file: C:\Users\KC01\Documents\GitHub\smtp2api\logs\smtp2api.log
-2026-04-13 18:00:10.601 [main] INFO  smtp2api.App - SMTP Server is running on port 1025...
-2026-04-13 18:00:10.602 [main] INFO  smtp2api.App - Listening for incoming emails...
+2026-05-21 09:11:51.609 [main] INFO  smtp2api.App - Configuration loaded from classpath (JAR)
+2026-05-21 09:11:51.610 [main] INFO  smtp2api.App - ========================================
+2026-05-21 09:11:51.610 [main] INFO  smtp2api.App - Starting SMTP to API v1.0.0
+2026-05-21 09:11:51.611 [main] INFO  smtp2api.App - ========================================
+2026-05-21 09:11:51.611 [main] INFO  smtp2api.App - Log directory: C:\Users\KC01\Documents\GitHub\smtp2api\logs
+2026-05-21 09:11:51.612 [main] INFO  smtp2api.App - Log file: C:\Users\KC01\Documents\GitHub\smtp2api\logs\smtp2api.log
+2026-05-21 09:11:51.644 [main] INFO  smtp2api.App - SMTP Server is running on port 1025...
+2026-05-21 09:11:51.645 [main] INFO  smtp2api.App - Listening for incoming emails...
+2026-05-21 09:11:51.662 [main] ERROR smtp2api.App - Failed to start HTTP Server
+java.net.BindException: Address already in use: bind
+	at java.base/sun.nio.ch.Net.bind0(Native Method)
+	at java.base/sun.nio.ch.Net.bind(Net.java:459)
+	at java.base/sun.nio.ch.Net.bind(Net.java:448)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.bind(ServerSocketChannelImpl.java:227)
+	at java.base/sun.nio.ch.ServerSocketAdaptor.bind(ServerSocketAdaptor.java:80)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl.<init>(ServerImpl.java:142)
+	at jdk.httpserver/sun.net.httpserver.HttpServerImpl.<init>(HttpServerImpl.java:50)
+	at jdk.httpserver/sun.net.httpserver.DefaultHttpServerProvider.createHttpServer(DefaultHttpServerProvider.java:35)
+	at jdk.httpserver/com.sun.net.httpserver.HttpServer.create(HttpServer.java:137)
+	at smtp2api.App.main(App.java:121)
+2026-05-21 09:13:10.913 [main] INFO  smtp2api.App - Configuration loaded from classpath (JAR)
+2026-05-21 09:13:10.914 [main] INFO  smtp2api.App - ========================================
+2026-05-21 09:13:10.914 [main] INFO  smtp2api.App - Starting SMTP to API v1.0.0
+2026-05-21 09:13:10.915 [main] INFO  smtp2api.App - ========================================
+2026-05-21 09:13:10.915 [main] INFO  smtp2api.App - Log directory: C:\Users\KC01\Documents\GitHub\smtp2api\logs
+2026-05-21 09:13:10.915 [main] INFO  smtp2api.App - Log file: C:\Users\KC01\Documents\GitHub\smtp2api\logs\smtp2api.log
+2026-05-21 09:13:10.936 [main] INFO  smtp2api.App - SMTP Server is running on port 1025...
+2026-05-21 09:13:10.936 [main] INFO  smtp2api.App - Listening for incoming emails...
+2026-05-21 09:13:10.946 [main] ERROR smtp2api.App - Failed to start HTTP Server
+java.net.BindException: Address already in use: bind
+	at java.base/sun.nio.ch.Net.bind0(Native Method)
+	at java.base/sun.nio.ch.Net.bind(Net.java:459)
+	at java.base/sun.nio.ch.Net.bind(Net.java:448)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.bind(ServerSocketChannelImpl.java:227)
+	at java.base/sun.nio.ch.ServerSocketAdaptor.bind(ServerSocketAdaptor.java:80)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl.<init>(ServerImpl.java:142)
+	at jdk.httpserver/sun.net.httpserver.HttpServerImpl.<init>(HttpServerImpl.java:50)
+	at jdk.httpserver/sun.net.httpserver.DefaultHttpServerProvider.createHttpServer(DefaultHttpServerProvider.java:35)
+	at jdk.httpserver/com.sun.net.httpserver.HttpServer.create(HttpServer.java:137)
+	at smtp2api.App.main(App.java:121)
+2026-05-21 09:14:26.412 [main] INFO  smtp2api.App - Configuration loaded from classpath (JAR)
+2026-05-21 09:14:26.414 [main] INFO  smtp2api.App - ========================================
+2026-05-21 09:14:26.415 [main] INFO  smtp2api.App - Starting SMTP to API v1.0.0
+2026-05-21 09:14:26.416 [main] INFO  smtp2api.App - ========================================
+2026-05-21 09:14:26.416 [main] INFO  smtp2api.App - Log directory: C:\Users\KC01\Documents\GitHub\smtp2api\logs
+2026-05-21 09:14:26.416 [main] INFO  smtp2api.App - Log file: C:\Users\KC01\Documents\GitHub\smtp2api\logs\smtp2api.log
+2026-05-21 09:14:26.442 [main] INFO  smtp2api.App - SMTP Server is running on port 1025...
+2026-05-21 09:14:26.442 [main] INFO  smtp2api.App - Listening for incoming emails...
+2026-05-21 09:14:26.674 [main] INFO  smtp2api.App - HTTP Server is running on port 8082...
+2026-05-21 09:21:57.996 [main] INFO  smtp2api.App - Configuration loaded from classpath (JAR)
+2026-05-21 09:21:57.999 [main] INFO  smtp2api.App - ========================================
+2026-05-21 09:21:57.999 [main] INFO  smtp2api.App - Starting SMTP to API v1.0.0
+2026-05-21 09:21:57.999 [main] INFO  smtp2api.App - ========================================
+2026-05-21 09:21:57.999 [main] INFO  smtp2api.App - Log directory: C:\Users\KC01\Documents\GitHub\smtp2api\logs
+2026-05-21 09:21:58.000 [main] INFO  smtp2api.App - Log file: C:\Users\KC01\Documents\GitHub\smtp2api\logs\smtp2api.log
+2026-05-21 09:21:58.027 [main] INFO  smtp2api.App - SMTP Server is running on port 1025...
+2026-05-21 09:21:58.027 [main] INFO  smtp2api.App - Listening for incoming emails...
+2026-05-21 09:21:58.248 [main] INFO  smtp2api.App - HTTP Server is running on port 8082...
+2026-05-21 09:24:54.044 [main] INFO  smtp2api.App - Configuration loaded from classpath (JAR)
+2026-05-21 09:24:54.046 [main] INFO  smtp2api.App - ========================================
+2026-05-21 09:24:54.046 [main] INFO  smtp2api.App - Starting SMTP to API v1.0.0
+2026-05-21 09:24:54.048 [main] INFO  smtp2api.App - ========================================
+2026-05-21 09:24:54.048 [main] INFO  smtp2api.App - Log directory: C:\Users\KC01\Documents\GitHub\smtp2api\logs
+2026-05-21 09:24:54.048 [main] INFO  smtp2api.App - Log file: C:\Users\KC01\Documents\GitHub\smtp2api\logs\smtp2api.log
+2026-05-21 09:24:54.074 [main] INFO  smtp2api.App - SMTP Server is running on port 1025...
+2026-05-21 09:24:54.074 [main] INFO  smtp2api.App - Listening for incoming emails...
+2026-05-21 09:24:54.305 [main] INFO  smtp2api.App - HTTP Server is running on port 8082...
+2026-05-21 09:32:44.532 [main] INFO  smtp2api.App - Configuration loaded from classpath (JAR)
+2026-05-21 09:32:44.534 [main] INFO  smtp2api.App - ========================================
+2026-05-21 09:32:44.534 [main] INFO  smtp2api.App - Starting SMTP to API v1.0.0
+2026-05-21 09:32:44.535 [main] INFO  smtp2api.App - ========================================
+2026-05-21 09:32:44.535 [main] INFO  smtp2api.App - Log directory: C:\Users\KC01\Documents\GitHub\smtp2api\logs
+2026-05-21 09:32:44.535 [main] INFO  smtp2api.App - Log file: C:\Users\KC01\Documents\GitHub\smtp2api\logs\smtp2api.log
+2026-05-21 09:32:44.561 [main] INFO  smtp2api.App - SMTP Server is running on port 1025...
+2026-05-21 09:32:44.561 [main] INFO  smtp2api.App - Listening for incoming emails...
+2026-05-21 09:32:44.783 [main] INFO  smtp2api.App - HTTP Server is running on port 8082...
+2026-05-21 09:35:23.985 [main] INFO  smtp2api.App - Configuration loaded from classpath (JAR)
+2026-05-21 09:35:23.987 [main] INFO  smtp2api.App - ========================================
+2026-05-21 09:35:23.987 [main] INFO  smtp2api.App - Starting SMTP to API v1.0.0
+2026-05-21 09:35:23.988 [main] INFO  smtp2api.App - ========================================
+2026-05-21 09:35:23.988 [main] INFO  smtp2api.App - Log directory: C:\Users\KC01\Documents\GitHub\smtp2api\logs
+2026-05-21 09:35:23.988 [main] INFO  smtp2api.App - Log file: C:\Users\KC01\Documents\GitHub\smtp2api\logs\smtp2api.log
+2026-05-21 09:35:24.016 [main] INFO  smtp2api.App - SMTP Server is running on port 1025...
+2026-05-21 09:35:24.016 [main] INFO  smtp2api.App - Listening for incoming emails...
+2026-05-21 09:35:24.247 [main] INFO  smtp2api.App - HTTP Server is running on port 8082...

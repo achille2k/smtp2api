@@ -26,7 +26,15 @@ import java.nio.file.Paths;
 import java.util.Properties;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 
 public class App {
     private static final Logger logger = LoggerFactory.getLogger(App.class);
@@ -40,7 +48,7 @@ public class App {
             // Log startup information
             String logPath = Paths.get("logs").toAbsolutePath().toString();
             System.out.println("Log directory: " + logPath);
-            System.out.println("Log file: " + Paths.get("logs/smtp2api.log").toAbsolutePath().toString());
+            System.out.println("Log file: " + Paths.get("logs/smtp2api.send.log").toAbsolutePath().toString());
             
             // Load configuration
             config = loadConfig();
@@ -100,12 +108,41 @@ public class App {
             };
 
             // Start SMTP Server
-            SMTPServer smtpServer = new SMTPServer(new SimpleMessageListenerAdapter(myListener));
-            smtpServer.setPort(smtpPort);
-            smtpServer.start();
-            
-            logger.info("SMTP Server is running on port {}...", smtpPort);
-            logger.info("Listening for incoming emails...");
+            boolean smtpEnable = Boolean.parseBoolean(config.getProperty("smtp.enable", "true"));
+            if (smtpEnable) {
+                SMTPServer smtpServer = new SMTPServer(new SimpleMessageListenerAdapter(myListener));
+                smtpServer.setPort(smtpPort);
+                smtpServer.start();
+                
+                logger.info("SMTP Server is running on port {}...", smtpPort);
+                logger.info("Listening for incoming emails...");
+            } else {
+                logger.info("SMTP Server is disabled in configuration.");
+            }
+
+            // Start HTTP Server
+            boolean httpEnable = Boolean.parseBoolean(config.getProperty("http.enable", "true"));
+            if (httpEnable) {
+                try {
+                    int httpPort = Integer.parseInt(config.getProperty("http.port", "8080"));
+                    HttpServer httpServer = HttpServer.create(new InetSocketAddress(httpPort), 0);
+                    httpServer.createContext("/", exchange -> {
+                        if ("POST".equals(exchange.getRequestMethod())) {
+                            handlePostRequest(exchange);
+                        } else {
+                            exchange.sendResponseHeaders(405, -1);
+                            exchange.close();
+                        }
+                    });
+                    httpServer.setExecutor(null);
+                    httpServer.start();
+                    logger.info("HTTP Server is running on port {}...", httpPort);
+                } catch (Exception e) {
+                    logger.error("Failed to start HTTP Server", e);
+                }
+            } else {
+                logger.info("HTTP Server is disabled in configuration.");
+            }
         } catch (Exception e) {
             logger.error("Failed to start SMTP Server", e);
             System.exit(1);
@@ -200,14 +237,14 @@ public class App {
 
     private static ResponseData callRestApi(String json) {
         ResponseData responseData = new ResponseData();
-        String apiEndpoint = config.getProperty("api.endpoint", "https://your-api-endpoint.com/webhook");
-        int timeout = Integer.parseInt(config.getProperty("api.timeout.seconds", "30")) * 1000;
-        boolean retryEnabled = Boolean.parseBoolean(config.getProperty("api.retry.enabled", "false"));
+        String apiEndpoint = config.getProperty("api.send.endpoint", "https://your-api-endpoint.com/webhook");
+        int timeout = Integer.parseInt(config.getProperty("api.send.timeout.seconds", "30")) * 1000;
+        boolean retryEnabled = Boolean.parseBoolean(config.getProperty("api.send.retry.enabled", "false"));
         int retryAttempts = 1;
         try {
-            retryAttempts = Integer.parseInt(config.getProperty("api.retry.attempts", "3"));
+            retryAttempts = Integer.parseInt(config.getProperty("api.send.retry.attempts", "3"));
         } catch (NumberFormatException ex) {
-            logger.warn("Invalid api.retry.attempts value, using default=3");
+            logger.warn("Invalid api.send.retry.attempts value, using default=3");
             retryAttempts = 3;
         }
         if (retryAttempts < 1) {
@@ -225,13 +262,13 @@ public class App {
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
                 connection.setRequestProperty("Accept", "application/json; charset=utf-8");
 
-                String basicAuth = config.getProperty("api.auth", "");
+                String basicAuth = config.getProperty("api.send.auth", "");
                 if (!basicAuth.isEmpty()) {
                     String encoded = java.util.Base64.getEncoder().encodeToString(basicAuth.getBytes(StandardCharsets.US_ASCII));
                     connection.setRequestProperty("Authorization", "Basic " + encoded);
                 }
 
-                // String sessionId = config.getProperty("api.session.id", "");
+                // String sessionId = config.getProperty("api.send.session.id", "");
                 // if (!sessionId.isEmpty()) {
                 //     connection.setRequestProperty("X-Session-Id", sessionId);
                 // }
@@ -341,5 +378,207 @@ public class App {
             }
         }
         return null;
+    }
+
+    private static void handlePostRequest(HttpExchange exchange) {
+        try {
+            InputStream is = exchange.getRequestBody();
+            String requestBody = readStream(is);
+            logger.debug("HTTP POST received: {}", requestBody);
+
+            ObjectMapper mapper = new ObjectMapper();
+            Map<String, Object> jsonMap = mapper.readValue(requestBody, Map.class);
+
+            String endpoint = (String) jsonMap.remove("endpoint");
+            if (endpoint == null || endpoint.trim().isEmpty()) {
+                String error = "{\"error\": \"Missing endpoint field\"}";
+                byte[] responseBytes = error.getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().add("Content-Type", "application/json; charset=utf-8");
+                exchange.sendResponseHeaders(400, responseBytes.length);
+                exchange.getResponseBody().write(responseBytes);
+                exchange.getResponseBody().close();
+                return;
+            }
+
+            String methodEndpoint = (String) jsonMap.remove("methodEndpoint");
+            if (methodEndpoint == null || methodEndpoint.trim().isEmpty()) {
+                methodEndpoint = "POST";
+            }
+
+            Object rawNumFields = jsonMap.remove("formattedNumberFields");
+            Object rawPctFields = jsonMap.remove("formattedPercentFields");
+            Object rawRemoveFields = jsonMap.remove("removeFields");
+
+            String payloadToForward = mapper.writeValueAsString(jsonMap);
+
+            // Call endpoint
+            String responseFromEndpoint = callEndpoint(endpoint, methodEndpoint, payloadToForward);
+
+            // Parse response
+            Map<String, Object> responseMap = null;
+            try {
+                responseMap = mapper.readValue(responseFromEndpoint, Map.class);
+            } catch (Exception e) {
+                // Not a JSON object, return as is
+                byte[] rawResponse = responseFromEndpoint.getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().add("Content-Type", "text/plain; charset=utf-8");
+                exchange.sendResponseHeaders(200, rawResponse.length);
+                exchange.getResponseBody().write(rawResponse);
+                exchange.getResponseBody().close();
+                return;
+            }
+
+            // Extract overriding properties
+            String numFields = "";
+            if (rawNumFields instanceof List) {
+                numFields = String.join(",", (List<String>) rawNumFields);
+            } else if (rawNumFields instanceof String) {
+                numFields = (String) rawNumFields;
+            }
+
+            String pctFields = "";
+            if (rawPctFields instanceof List) {
+                pctFields = String.join(",", (List<String>) rawPctFields);
+            } else if (rawPctFields instanceof String) {
+                pctFields = (String) rawPctFields;
+            }
+
+            List<String> removeFieldsList = null;
+            if (rawRemoveFields instanceof List) {
+                removeFieldsList = (List<String>) rawRemoveFields;
+            } else if (rawRemoveFields instanceof String) {
+                removeFieldsList = java.util.Arrays.asList(((String) rawRemoveFields).split(","));
+            }
+
+            // Format fields
+            formatFields(responseMap, numFields, pctFields);
+
+            // Remove fields
+            if (removeFieldsList != null && !removeFieldsList.isEmpty()) {
+                removeFieldsFromMap(responseMap, removeFieldsList);
+            }
+
+            String finalResponse = mapper.writeValueAsString(responseMap);
+            byte[] responseBytes = finalResponse.getBytes(StandardCharsets.UTF_8);
+
+            exchange.getResponseHeaders().add("Content-Type", "application/json; charset=utf-8");
+            exchange.sendResponseHeaders(200, responseBytes.length);
+            exchange.getResponseBody().write(responseBytes);
+            exchange.getResponseBody().close();
+
+        } catch (Exception e) {
+            logger.error("Error handling POST request", e);
+            try {
+                String error = "{\"error\": \"Internal server error\"}";
+                byte[] responseBytes = error.getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().add("Content-Type", "application/json; charset=utf-8");
+                exchange.sendResponseHeaders(500, responseBytes.length);
+                exchange.getResponseBody().write(responseBytes);
+                exchange.getResponseBody().close();
+            } catch (IOException ioException) {
+                // ignore
+            }
+        }
+    }
+
+    private static String callEndpoint(String endpoint, String method, String jsonPayload) throws IOException {
+        URL url = new URL(endpoint);
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        connection.setRequestMethod(method.toUpperCase());
+        connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+        connection.setRequestProperty("Accept", "application/json; charset=utf-8");
+        connection.setConnectTimeout(30000);
+        connection.setReadTimeout(30000);
+        
+        if (!"GET".equalsIgnoreCase(method)) {
+            connection.setDoOutput(true);
+            try (OutputStream os = connection.getOutputStream()) {
+                os.write(jsonPayload.getBytes(StandardCharsets.UTF_8));
+            }
+        }
+
+        int status = connection.getResponseCode();
+        return readStream(status >= 200 && status < 300 ? connection.getInputStream() : connection.getErrorStream());
+    }
+
+    private static void formatFields(Map<String, Object> map, String numFieldsStr, String pctFieldsStr) {
+        String[] numFields = numFieldsStr.split(",");
+        String[] pctFields = pctFieldsStr.split(",");
+
+        DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.US);
+        DecimalFormat numFormat = new DecimalFormat("#,##0.00", symbols);
+        DecimalFormat pctFormat = new DecimalFormat("#,##0.##", symbols);
+
+        for (String key : numFields) {
+            key = key.trim();
+            if (key.isEmpty()) continue;
+            processMapFormatting(map, key, "number", numFormat, pctFormat);
+        }
+        for (String key : pctFields) {
+            key = key.trim();
+            if (key.isEmpty()) continue;
+            processMapFormatting(map, key, "percent", numFormat, pctFormat);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void removeFieldsFromMap(Map<String, Object> map, List<String> fieldsToRemove) {
+        java.util.Iterator<Map.Entry<String, Object>> iterator = map.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<String, Object> entry = iterator.next();
+            String key = entry.getKey();
+            Object value = entry.getValue();
+
+            if (fieldsToRemove.contains(key)) {
+                iterator.remove();
+            } else if (value instanceof Map) {
+                removeFieldsFromMap((Map<String, Object>) value, fieldsToRemove);
+            } else if (value instanceof List) {
+                for (Object item : (List<?>) value) {
+                    if (item instanceof Map) {
+                        removeFieldsFromMap((Map<String, Object>) item, fieldsToRemove);
+                    }
+                }
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void processMapFormatting(Map<String, Object> map, String targetKey, String type, DecimalFormat numFormat, DecimalFormat pctFormat) {
+        for (Map.Entry<String, Object> entry : map.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+
+            if (key.equals(targetKey)) {
+                try {
+                    if (value instanceof Number) {
+                        double val = ((Number) value).doubleValue();
+                        entry.setValue(formatValue(val, type, numFormat, pctFormat));
+                    } else if (value instanceof String) {
+                        double val = Double.parseDouble((String) value);
+                        entry.setValue(formatValue(val, type, numFormat, pctFormat));
+                    }
+                } catch (Exception e) {
+                    // Ignore format errors
+                }
+            } else if (value instanceof Map) {
+                processMapFormatting((Map<String, Object>) value, targetKey, type, numFormat, pctFormat);
+            } else if (value instanceof List) {
+                for (Object item : (List<?>) value) {
+                    if (item instanceof Map) {
+                        processMapFormatting((Map<String, Object>) item, targetKey, type, numFormat, pctFormat);
+                    }
+                }
+            }
+        }
+    }
+
+    private static String formatValue(double val, String type, DecimalFormat numFormat, DecimalFormat pctFormat) {
+        if ("number".equals(type)) {
+            return numFormat.format(val);
+        } else if ("percent".equals(type)) {
+            return pctFormat.format(val * 100) + "%";
+        }
+        return String.valueOf(val);
     }
 }
