@@ -53,6 +53,14 @@
             <version>2.9.8</version>
         </dependency>
 
+        <!-- Servlet API for rates-board WAR (provided by Tomcat/Jetty) -->
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+            <version>3.1.0</version>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- Testing -->
         <dependency>
             <groupId>junit</groupId>
@@ -101,6 +109,27 @@
                         <phase>package</phase>
                         <goals>
                             <goal>single</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
+                <configuration>
+                    <warSourceDirectory>app/src/main/webapp</warSourceDirectory>
+                    <warName>rates-board</warName>
+                    <primaryArtifact>false</primaryArtifact>
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                    <packagingExcludes>WEB-INF/lib/**,WEB-INF/classes/smtp2api/**,WEB-INF/classes/application.properties,WEB-INF/classes/logback.xml</packagingExcludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>package-rates-war</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>war</goal>
                         </goals>
                     </execution>
                 </executions>

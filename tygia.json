@@ -1,0 +1,170 @@
+{
+  "status": {
+    "traceNo": "123gdfghdfgh",
+    "code": 0,
+    "message": "Success"
+  },
+  "rateList": [
+    {
+      "masterId": 33509,
+      "ccyCode": "AUD",
+      "ccyName": "Australian Dollar",
+      "buyingCash": 18486.96,
+      "buyingTranfer": 18673.7,
+      "sellingTranfer": 19271.68
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "CAD",
+      "ccyName": "Canadian Dollar",
+      "buyingCash": 18892.4,
+      "buyingTranfer": 19083.23,
+      "sellingTranfer": 19694.33
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "CHF",
+      "ccyName": "Swiss Franc",
+      "buyingCash": 32853.83,
+      "buyingTranfer": 33185.68,
+      "sellingTranfer": 34248.37
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "CNY",
+      "ccyName": "Chinese Yuan",
+      "buyingCash": 3761.16,
+      "buyingTranfer": 3799.15,
+      "sellingTranfer": 3920.81
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "DKK",
+      "ccyName": "Danish Krone",
+      "buyingCash": 0,
+      "buyingTranfer": 4057.09,
+      "sellingTranfer": 4212.21
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "EUR",
+      "ccyName": "Euro",
+      "buyingCash": 30088.49,
+      "buyingTranfer": 30392.42,
+      "sellingTranfer": 31674.68
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "GBP",
+      "ccyName": "UK Pound Sterling",
+      "buyingCash": 34850.79,
+      "buyingTranfer": 35202.82,
+      "sellingTranfer": 36330.1
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "HKD",
+      "ccyName": "Hong Kong Dollar",
+      "buyingCash": 3268.13,
+      "buyingTranfer": 3301.14,
+      "sellingTranfer": 3427.36
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "INR",
+      "ccyName": "Indian Rupee",
+      "buyingCash": 0,
+      "buyingTranfer": 276.07,
+      "sellingTranfer": 287.95
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "JPY",
+      "ccyName": "Japanese Yen",
+      "buyingCash": 161.94,
+      "buyingTranfer": 163.58,
+      "sellingTranfer": 172.23
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "KRW",
+      "ccyName": "Korean Won",
+      "buyingCash": 15.48,
+      "buyingTranfer": 17.2,
+      "sellingTranfer": 18.67
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "KWD",
+      "ccyName": "Kuwaiti Dinar",
+      "buyingCash": 0,
+      "buyingTranfer": 85551.99,
+      "sellingTranfer": 89698.32
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "MYR",
+      "ccyName": "Malaysian Ringgit",
+      "buyingCash": 0,
+      "buyingTranfer": 6589.06,
+      "sellingTranfer": 6732.39
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "NOK",
+      "ccyName": "Norwegian Krone",
+      "buyingCash": 0,
+      "buyingTranfer": 2781.45,
+      "sellingTranfer": 2899.38
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "RUB",
+      "ccyName": "Russian Ruble",
+      "buyingCash": 0,
+      "buyingTranfer": 334.55,
+      "sellingTranfer": 370.33
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "SAR",
+      "ccyName": "Saudi Arabian Riyal",
+      "buyingCash": 0,
+      "buyingTranfer": 6985.05,
+      "sellingTranfer": 7285.63
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "SEK",
+      "ccyName": "Swedish Krona",
+      "buyingCash": 0,
+      "buyingTranfer": 2798.07,
+      "sellingTranfer": 2916.7
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "SGD",
+      "ccyName": "Singapore Dollar",
+      "buyingCash": 20148.66,
+      "buyingTranfer": 20352.18,
+      "sellingTranfer": 21045.97
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "THB",
+      "ccyName": "Thai Baht",
+      "buyingCash": 714.32,
+      "buyingTranfer": 793.69,
+      "sellingTranfer": 827.34
+    },
+    {
+      "masterId": 33509,
+      "ccyCode": "USD",
+      "ccyName": "US Dollar",
+      "buyingCash": 25980,
+      "buyingTranfer": 26010,
+      "sellingTranfer": 26370
+    }
+  ],
+  "updatedDate": "2026-05-04T08:13:53"
+}

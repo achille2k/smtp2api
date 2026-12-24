@@ -1,0 +1,217 @@
+{
+  "status": {
+    "traceNo": "1232323sdfdf3",
+    "code": 0,
+    "message": "Success"
+  },
+  "rateList": [
+    {
+      "typeID": 1,
+      "rateType": "Tiết kiệm",
+      "rateID": "0",
+      "rateName": "Không kỳ hạn",
+      "vndRate": 0.001,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 1,
+      "rateType": "Tiết kiệm",
+      "rateID": "7D",
+      "rateName": "7 ngày",
+      "vndRate": 0.002,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 1,
+      "rateType": "Tiết kiệm",
+      "rateID": "14D",
+      "rateName": "14 ngày",
+      "vndRate": 0.002,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 1,
+      "rateType": "Tiết kiệm",
+      "rateID": "1M",
+      "rateName": "1 tháng",
+      "vndRate": 0.029,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 1,
+      "rateType": "Tiết kiệm",
+      "rateID": "2M",
+      "rateName": "2 tháng",
+      "vndRate": 0.029,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 1,
+      "rateType": "Tiết kiệm",
+      "rateID": "3M",
+      "rateName": "3 tháng",
+      "vndRate": 0.032,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 1,
+      "rateType": "Tiết kiệm",
+      "rateID": "6M",
+      "rateName": "6 tháng",
+      "vndRate": 0.038,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 1,
+      "rateType": "Tiết kiệm",
+      "rateID": "9M",
+      "rateName": "9 tháng",
+      "vndRate": 0.038,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 1,
+      "rateType": "Tiết kiệm",
+      "rateID": "12M",
+      "rateName": "12 tháng",
+      "vndRate": 0.055,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 1,
+      "rateType": "Tiết kiệm",
+      "rateID": "24M",
+      "rateName": "24 tháng",
+      "vndRate": 0.053,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 1,
+      "rateType": "Tiết kiệm",
+      "rateID": "36M",
+      "rateName": "36 tháng",
+      "vndRate": 0.053,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 1,
+      "rateType": "Tiết kiệm",
+      "rateID": "48M",
+      "rateName": "48 tháng",
+      "vndRate": 0.053,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 1,
+      "rateType": "Tiết kiệm",
+      "rateID": "60M",
+      "rateName": "60 tháng",
+      "vndRate": 0.053,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 2,
+      "rateType": "Tiền gửi có kỳ hạn",
+      "rateID": "1M",
+      "rateName": "1 tháng",
+      "vndRate": 0.029,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 2,
+      "rateType": "Tiền gửi có kỳ hạn",
+      "rateID": "2M",
+      "rateName": "2 tháng",
+      "vndRate": 0.029,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 2,
+      "rateType": "Tiền gửi có kỳ hạn",
+      "rateID": "3M",
+      "rateName": "3 tháng",
+      "vndRate": 0.032,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 2,
+      "rateType": "Tiền gửi có kỳ hạn",
+      "rateID": "6M",
+      "rateName": "6 tháng",
+      "vndRate": 0.038,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 2,
+      "rateType": "Tiền gửi có kỳ hạn",
+      "rateID": "9M",
+      "rateName": "9 tháng",
+      "vndRate": 0.038,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 2,
+      "rateType": "Tiền gửi có kỳ hạn",
+      "rateID": "12M",
+      "rateName": "12 tháng",
+      "vndRate": 0.055,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 2,
+      "rateType": "Tiền gửi có kỳ hạn",
+      "rateID": "24M",
+      "rateName": "24 tháng",
+      "vndRate": 0.053,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 2,
+      "rateType": "Tiền gửi có kỳ hạn",
+      "rateID": "36M",
+      "rateName": "36 tháng",
+      "vndRate": 0.053,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 2,
+      "rateType": "Tiền gửi có kỳ hạn",
+      "rateID": "48M",
+      "rateName": "48 tháng",
+      "vndRate": 0.053,
+      "eurRate": 0,
+      "usdRate": 0
+    },
+    {
+      "typeID": 2,
+      "rateType": "Tiền gửi có kỳ hạn",
+      "rateID": "60M",
+      "rateName": "60 tháng",
+      "vndRate": 0.053,
+      "eurRate": 0,
+      "usdRate": 0
+    }
+  ],
+  "updatedDate": "2026-05-11T14:25:00"
+}

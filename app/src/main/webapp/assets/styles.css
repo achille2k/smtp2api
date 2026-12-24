@@ -1,0 +1,480 @@
+/* Vietcombank-inspired Digital Signage Theme (16:9 Landscape & 9:16 Portrait) */
+:root {
+  --vcb-dark-green: #005030;
+  --vcb-green: #006b3f;
+  --vcb-lime-start: #76bc21;
+  --vcb-lime-end: #58b947;
+  --bg-top: #eef4fa;
+  --bg-bottom: #f7fafd;
+  --row-even: rgba(255, 255, 255, 0.88);
+  --row-odd: rgba(226, 236, 247, 0.72);
+  --row-border: rgba(196, 212, 228, 0.55);
+  --text-primary: #1c2b39;
+  --text-secondary: #4a5d70;
+  --text-muted: #6c7f92;
+  --header-height: clamp(48px, 6vh, 74px);
+  --row-height: clamp(48px, 6.7vh, 80px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Manrope', 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--text-primary);
+  background: linear-gradient(160deg, var(--bg-top) 0%, #f3f7fc 48%, var(--bg-bottom) 100%);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* Main full-viewport signage container */
+.board {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 3.8vh, 52px) clamp(48px, 7.5vw, 140px) clamp(20px, 3.2vh, 44px);
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Subtle decorative background graphic in bottom-right (inspired by VCB signage) */
+.bg-decor {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: clamp(220px, 26vw, 460px);
+  height: auto;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.92;
+}
+
+/* Header area */
+.board-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: clamp(14px, 2.2vh, 28px);
+  flex-shrink: 0;
+}
+
+.title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.board-title {
+  font-size: clamp(24px, 3.2vw, 48px);
+  font-weight: 800;
+  color: var(--vcb-dark-green);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.board-subtitle {
+  font-size: clamp(12px, 1.15vw, 18px);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.meta-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.updated-time {
+  font-size: clamp(12px, 1.1vw, 18px);
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit-note {
+  font-size: clamp(11px, 0.95vw, 15px);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Table wrapper fills remaining height */
+.table-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 2;
+}
+
+.rates-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  background: transparent;
+}
+
+/* Vietcombank signature lime-green rounded header */
+.rates-table thead tr {
+  background: linear-gradient(90deg, var(--vcb-lime-start) 0%, var(--vcb-lime-end) 100%);
+  box-shadow: 0 4px 14px rgba(88, 185, 71, 0.22);
+}
+
+.rates-table thead th {
+  height: var(--header-height);
+  padding: 0 clamp(10px, 1.4vw, 24px);
+  color: #ffffff;
+  font-size: clamp(14px, 1.45vw, 24px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-align: center;
+  vertical-align: middle;
+  position: relative;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rates-table thead th.col-left {
+  text-align: left;
+}
+
+.rates-table thead th.col-right {
+  text-align: right;
+}
+
+.rates-table thead th:first-child {
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+.rates-table thead th:last-child {
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+/* Subtle vertical dividers in header */
+.rates-table thead th:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 22%;
+  height: 56%;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Spacer gap between header and body */
+.rates-table tbody::before {
+  content: '';
+  display: block;
+  height: clamp(6px, 1vh, 12px);
+}
+
+.rates-table tbody {
+  transition: opacity 0.35s ease;
+}
+
+.rates-table tbody.is-fading {
+  opacity: 0.15;
+}
+
+.rates-table tbody tr {
+  height: var(--row-height);
+}
+
+.rates-table tbody tr:nth-child(odd) td {
+  background: var(--row-odd);
+}
+
+.rates-table tbody tr:nth-child(even) td {
+  background: var(--row-even);
+}
+
+.rates-table tbody td {
+  padding: 0 clamp(10px, 1.4vw, 24px);
+  font-size: clamp(14px, 1.4vw, 23px);
+  font-weight: 600;
+  color: var(--text-primary);
+  vertical-align: middle;
+  border-bottom: 1px solid var(--row-border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.rates-table tbody tr:first-child td:first-child {
+  border-top-left-radius: 8px;
+}
+.rates-table tbody tr:first-child td:last-child {
+  border-top-right-radius: 8px;
+}
+.rates-table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 8px;
+}
+.rates-table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 8px;
+}
+.rates-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Column alignments & emphasis */
+.col-center {
+  text-align: center;
+}
+
+.col-left {
+  text-align: left;
+}
+
+.col-right {
+  text-align: right;
+}
+
+.cell-code {
+  font-weight: 800;
+  color: var(--vcb-dark-green);
+  letter-spacing: 0.03em;
+}
+
+.ccy-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: clamp(82px, 7.6vw, 120px);
+  gap: clamp(8px, 0.9vw, 14px);
+}
+
+.ccy-flag {
+  width: clamp(30px, 2.8vw, 45px);
+  height: clamp(20px, 1.87vw, 30px);
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0, 40, 24, 0.18);
+  background: #ffffff;
+}
+
+.th-currency {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 0.6vw, 10px);
+}
+
+.th-flag {
+  width: clamp(24px, 2.1vw, 33px);
+  height: clamp(16px, 1.4vw, 22px);
+  border-radius: 3px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  background: #ffffff;
+}
+
+.cell-name {
+  font-weight: 600;
+  color: var(--text-primary);
+  text-transform: uppercase;
+}
+
+.cell-type {
+  font-weight: 700;
+  color: var(--vcb-dark-green);
+}
+
+.cell-rate {
+  font-weight: 700;
+  color: #162636;
+}
+
+.cell-rate-muted {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.cell-rate-highlight {
+  font-weight: 800;
+  color: var(--vcb-dark-green);
+}
+
+/* Column widths for Exchange Rate (ty-gia) */
+.table-tygia .col-ccy-code { width: 14%; }
+.table-tygia .col-ccy-name { width: 32%; }
+.table-tygia .col-buy-cash { width: 18%; }
+.table-tygia .col-buy-transfer { width: 18%; }
+.table-tygia .col-sell { width: 18%; }
+
+/* Column widths for Interest Rate (lai-suat) */
+.table-laisuat .col-rate-type { width: 26%; }
+.table-laisuat .col-rate-term { width: 23%; }
+.table-laisuat .col-rate-vnd { width: 17%; }
+.table-laisuat .col-rate-eur { width: 17%; }
+.table-laisuat .col-rate-usd { width: 17%; }
+
+/* Footer bar: page indicator + 10s progress bar */
+.board-footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: clamp(10px, 1.6vh, 20px);
+  position: relative;
+  z-index: 2;
+}
+
+.status-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(11px, 1vw, 15px);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--vcb-lime-start);
+  box-shadow: 0 0 0 3px rgba(118, 188, 33, 0.22);
+  flex-shrink: 0;
+}
+
+.status-dot.is-error {
+  background: #d92d20;
+  box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.2);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.page-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(0, 80, 48, 0.2);
+  transition: all 0.3s ease;
+}
+
+.page-dot.is-active {
+  width: 24px;
+  background: var(--vcb-lime-start);
+}
+
+.page-label {
+  font-size: clamp(12px, 1.05vw, 16px);
+  font-weight: 700;
+  color: var(--vcb-dark-green);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  width: clamp(90px, 10vw, 160px);
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(0, 80, 48, 0.14);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--vcb-lime-start), var(--vcb-green));
+}
+
+.state-message {
+  text-align: center;
+  padding: 48px 16px;
+  font-size: clamp(16px, 1.5vw, 24px);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Portrait 9:16 signage adjustments */
+@media (orientation: portrait) {
+  :root {
+    --header-height: clamp(46px, 4.2vh, 68px);
+    --row-height: clamp(40px, 4.2vh, 64px);
+  }
+
+  .board {
+    padding: clamp(22px, 3vh, 46px) clamp(24px, 5vw, 56px) clamp(18px, 2.4vh, 36px);
+  }
+
+  .board-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: clamp(12px, 1.6vh, 22px);
+  }
+
+  .meta-group {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .board-title {
+    font-size: clamp(24px, 4.8vw, 44px);
+  }
+
+  .board-subtitle,
+  .updated-time {
+    font-size: clamp(12px, 2.1vw, 18px);
+  }
+
+  .rates-table thead th {
+    font-size: clamp(12px, 2.1vw, 20px);
+    padding: 0 clamp(6px, 1.4vw, 14px);
+  }
+
+  .rates-table tbody td {
+    font-size: clamp(12px, 2.05vw, 19px);
+    padding: 0 clamp(6px, 1.4vw, 14px);
+  }
+
+  .table-tygia .col-ccy-code { width: 13%; }
+  .table-tygia .col-ccy-name { width: 31%; }
+  .table-tygia .col-buy-cash { width: 18.5%; }
+  .table-tygia .col-buy-transfer { width: 19%; }
+  .table-tygia .col-sell { width: 18.5%; }
+
+  .table-laisuat .col-rate-type { width: 27%; }
+  .table-laisuat .col-rate-term { width: 22%; }
+  .table-laisuat .col-rate-vnd { width: 17%; }
+  .table-laisuat .col-rate-eur { width: 17%; }
+  .table-laisuat .col-rate-usd { width: 17%; }
+
+  .bg-decor {
+    width: clamp(180px, 38vw, 320px);
+    opacity: 0.78;
+  }
+}
