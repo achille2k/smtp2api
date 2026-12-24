@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cấu hình bảng Tỷ giá &amp; Lãi suất</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/config.css">
+</head>
+<body>
+  <!-- Password Authentication Gate -->
+  <section id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-badge">Quản trị hệ thống trình chiếu</div>
+      <h1 class="login-title">Đăng nhập cấu hình</h1>
+      <p class="login-subtitle">Nhập mật khẩu quản trị để thay đổi tham số API, thời gian trình chiếu và thứ tự hiển thị.</p>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-password">Mật khẩu quản trị</label>
+          <input id="login-password" type="password" class="form-input" placeholder="Nhập mật khẩu..." autocomplete="current-password" required>
+        </div>
+        <div id="login-error" class="error-msg"></div>
+        <button id="login-btn" type="submit" class="btn btn-primary btn-full">Đăng nhập</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Config Dashboard -->
+  <div id="admin-app" class="hidden">
+    <header class="topbar">
+      <div class="topbar-title">Cấu hình Bảng Tỷ giá &amp; Lãi suất</div>
+      <div class="topbar-actions">
+        <a href="ty-gia.htm" target="_blank" class="btn btn-outline btn-sm">Mở trang Tỷ giá</a>
+        <a href="lai-suat.htm" target="_blank" class="btn btn-outline btn-sm">Mở trang Lãi suất</a>
+        <button id="logout-btn" type="button" class="btn btn-outline btn-sm">Đăng xuất</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <nav class="tabs" aria-label="Nhóm cấu hình">
+        <button type="button" class="tab-btn is-active" data-tab="general">Cài đặt chung</button>
+        <button type="button" class="tab-btn" data-tab="currencies">Tỷ giá ngoại tệ</button>
+        <button type="button" class="tab-btn" data-tab="interest">Lãi suất tiền gửi</button>
+      </nav>
+
+      <!-- Tab 1: General Settings -->
+      <section id="panel-general" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Tham số API &amp; Thời gian trình chiếu</h2>
+              <p class="card-subtitle">Các thay đổi sẽ được lưu trên server và tự động áp dụng lên màn hình trình chiếu.</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cfg-tygia-api">URL API Tỷ giá</label>
+            <input id="cfg-tygia-api" type="url" class="form-input" placeholder="https://.../tygia">
+            <span class="form-hint">Hệ thống tự động chèn thêm tham số <code>?t=random</code> khi gọi để tránh cache.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="cfg-laisuat-api">URL API Lãi suất</label>
+            <input id="cfg-laisuat-api" type="url" class="form-input" placeholder="https://.../laisuat">
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="cfg-page-interval">Thời gian chuyển trang (giây)</label>
+              <input id="cfg-page-interval" type="number" min="3" max="300" class="form-input" value="10">
+              <span class="form-hint">Mặc định: 10 giây (tối thiểu 3 giây).</span>
+            </div>
+
+            <div class="form-group">
+              <label for="cfg-refresh-interval">Thời gian lấy dữ liệu API (giây)</label>
+              <input id="cfg-refresh-interval" type="number" min="5" max="3600" class="form-input" value="30">
+              <span class="form-hint">Mặc định: 30 giây (tối thiểu 5 giây).</span>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top: 8px;">
+            <label for="cfg-new-password">Đổi mật khẩu quản trị (tùy chọn)</label>
+            <input id="cfg-new-password" type="password" class="form-input" placeholder="Để trống nếu giữ nguyên mật khẩu hiện tại" autocomplete="new-password">
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Currencies -->
+      <section id="panel-currencies" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Hiển thị &amp; Thứ tự Ngoại tệ</h2>
+              <p id="currency-count" class="card-subtitle">Đang tải danh sách ngoại tệ...</p>
+            </div>
+            <div class="toolbar">
+              <button id="btn-ccy-all-on" type="button" class="btn btn-outline btn-sm">Bật tất cả</button>
+              <button id="btn-ccy-all-off" type="button" class="btn btn-outline btn-sm">Tắt tất cả</button>
+              <button id="btn-ccy-vcb-order" type="button" class="btn btn-outline btn-sm">Mặc định VCB</button>
+              <button id="btn-ccy-reload" type="button" class="btn btn-outline btn-sm">Tải lại từ API</button>
+            </div>
+          </div>
+          <div id="currency-list" class="sortable-list"></div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Interest Rates -->
+      <section id="panel-interest" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Hiển thị &amp; Thứ tự Lãi suất</h2>
+              <p id="interest-count" class="card-subtitle">Đang tải danh sách lãi suất...</p>
+            </div>
+            <div class="toolbar">
+              <button id="btn-int-all-on" type="button" class="btn btn-outline btn-sm">Bật tất cả</button>
+              <button id="btn-int-all-off" type="button" class="btn btn-outline btn-sm">Tắt tất cả</button>
+              <button id="btn-int-vcb-order" type="button" class="btn btn-outline btn-sm">Mặc định VCB</button>
+              <button id="btn-int-reload" type="button" class="btn btn-outline btn-sm">Tải lại từ API</button>
+            </div>
+          </div>
+          <div id="interest-list" class="sortable-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="save-bar">
+      <div id="save-status" class="save-status">Sẵn sàng.</div>
+      <button id="save-btn" type="button" class="btn btn-primary">Lưu cấu hình lên Server</button>
+    </div>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script src="assets/config.js"></script>
+</body>
+</html>

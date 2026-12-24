@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lãi suất tiền gửi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <main class="board">
+    <header class="board-header">
+      <div class="title-group">
+        <h1 class="board-title">Lãi suất tiền gửi</h1>
+      </div>
+      <div class="meta-group">
+        <div id="updated-time" class="updated-time">Đang tải dữ liệu...</div>
+        <div class="unit-note">Đơn vị tính: %/năm</div>
+      </div>
+    </header>
+
+    <section id="table-stage" class="table-stage">
+      <table class="rates-table table-laisuat" aria-label="Bảng lãi suất tiền gửi">
+        <thead id="rates-head">
+          <tr>
+            <th class="col-rate-type">Loại tiền gửi</th>
+            <th class="col-rate-term">Kỳ hạn</th>
+            <th class="col-rate-vnd col-right">VND (%/năm)</th>
+            <th class="col-rate-eur col-right">EUR (%/năm)</th>
+            <th class="col-rate-usd col-right">USD (%/năm)</th>
+          </tr>
+        </thead>
+        <tbody id="rates-body">
+          <tr>
+            <td colspan="5" class="state-message">Đang tải dữ liệu lãi suất...</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="board-footer">
+      <div class="status-info">
+        <span id="status-dot" class="status-dot"></span>
+        <span id="status-text">Đang kết nối API...</span>
+      </div>
+      <div id="pager" class="pager" style="visibility: hidden;">
+        <div id="page-dots" class="page-dots"></div>
+        <span id="page-label" class="page-label">Trang 1 / 1</span>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Subtle bottom-right decorative graphic -->
+  <svg class="bg-decor" viewBox="0 0 420 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="vcbWaveLS1" x1="60" y1="220" x2="420" y2="40" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#76bc21" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#006b3f" stop-opacity="0.48"/>
+      </linearGradient>
+      <linearGradient id="vcbWaveLS2" x1="120" y1="220" x2="420" y2="90" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#9be043" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="#58b947" stop-opacity="0.62"/>
+      </linearGradient>
+    </defs>
+    <path d="M40 220 C140 165, 240 180, 420 70 L420 220 Z" fill="url(#vcbWaveLS1)"/>
+    <path d="M110 220 C210 185, 300 185, 420 115 L420 220 Z" fill="url(#vcbWaveLS2)"/>
+    <circle cx="248" cy="158" r="24" stroke="#58b947" stroke-width="5" stroke-dasharray="102 24" opacity="0.72"/>
+    <text x="248" y="167" text-anchor="middle" fill="#006b3f" font-family="Manrope, Arial, sans-serif" font-size="24" font-weight="800" opacity="0.8">%</text>
+    <text x="348" y="176" text-anchor="middle" fill="#58b947" font-family="Manrope, Arial, sans-serif" font-size="76" font-weight="800" opacity="0.42">%</text>
+  </svg>
+
+  <script src="assets/app.js"></script>
+  <script>
+    window.RatesBoard.init({
+      boardType: 'laisuat',
+      apiUrl: 'https://rates-api.achille2k.workers.dev/laisuat',
+      colSpan: 5,
+      renderRow: function (item) {
+        var rb = window.RatesBoard;
+        var vnd = rb.formatPercent(item.vndRate);
+        var eur = rb.formatPercent(item.eurRate);
+        var usd = rb.formatPercent(item.usdRate);
+        return (
+          '<tr>' +
+            '<td class="col-left cell-type">' + rb.escapeHtml(item.rateType) + '</td>' +
+            '<td class="col-center">' + rb.escapeHtml(item.rateName) + '</td>' +
+            '<td class="col-right ' + (vnd === '-' ? 'cell-rate-muted' : 'cell-rate-highlight') + '">' + vnd + '</td>' +
+            '<td class="col-right ' + (eur === '-' ? 'cell-rate-muted' : 'cell-rate') + '">' + eur + '</td>' +
+            '<td class="col-right ' + (usd === '-' ? 'cell-rate-muted' : 'cell-rate') + '">' + usd + '</td>' +
+          '</tr>'
+        );
+      }
+    });
+  </script>
+</body>
+</html>

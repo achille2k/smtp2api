@@ -1,0 +1,182 @@
+{
+  "tygiaApiUrl": "https://rates-api.achille2k.workers.dev/tygia",
+  "laisuatApiUrl": "https://rates-api.achille2k.workers.dev/laisuat",
+  "pageIntervalSeconds": 10,
+  "refreshIntervalSeconds": 30,
+  "currencies": [
+    {
+      "code": "USD",
+      "enabled": true
+    },
+    {
+      "code": "EUR",
+      "enabled": true
+    },
+    {
+      "code": "GBP",
+      "enabled": true
+    },
+    {
+      "code": "JPY",
+      "enabled": true
+    },
+    {
+      "code": "AUD",
+      "enabled": true
+    },
+    {
+      "code": "SGD",
+      "enabled": true
+    },
+    {
+      "code": "THB",
+      "enabled": true
+    },
+    {
+      "code": "CAD",
+      "enabled": true
+    },
+    {
+      "code": "CHF",
+      "enabled": true
+    },
+    {
+      "code": "HKD",
+      "enabled": true
+    },
+    {
+      "code": "CNY",
+      "enabled": true
+    },
+    {
+      "code": "DKK",
+      "enabled": true
+    },
+    {
+      "code": "INR",
+      "enabled": true
+    },
+    {
+      "code": "KRW",
+      "enabled": true
+    },
+    {
+      "code": "KWD",
+      "enabled": true
+    },
+    {
+      "code": "MYR",
+      "enabled": true
+    },
+    {
+      "code": "NOK",
+      "enabled": true
+    },
+    {
+      "code": "RUB",
+      "enabled": true
+    },
+    {
+      "code": "SAR",
+      "enabled": true
+    },
+    {
+      "code": "SEK",
+      "enabled": true
+    }
+  ],
+  "interestRates": [
+    {
+      "key": "1:0",
+      "enabled": true
+    },
+    {
+      "key": "1:7D",
+      "enabled": true
+    },
+    {
+      "key": "1:14D",
+      "enabled": true
+    },
+    {
+      "key": "1:1M",
+      "enabled": true
+    },
+    {
+      "key": "1:2M",
+      "enabled": true
+    },
+    {
+      "key": "1:3M",
+      "enabled": true
+    },
+    {
+      "key": "1:6M",
+      "enabled": true
+    },
+    {
+      "key": "1:9M",
+      "enabled": true
+    },
+    {
+      "key": "1:12M",
+      "enabled": true
+    },
+    {
+      "key": "1:24M",
+      "enabled": true
+    },
+    {
+      "key": "1:36M",
+      "enabled": true
+    },
+    {
+      "key": "1:48M",
+      "enabled": true
+    },
+    {
+      "key": "1:60M",
+      "enabled": true
+    },
+    {
+      "key": "2:1M",
+      "enabled": true
+    },
+    {
+      "key": "2:2M",
+      "enabled": true
+    },
+    {
+      "key": "2:3M",
+      "enabled": true
+    },
+    {
+      "key": "2:6M",
+      "enabled": true
+    },
+    {
+      "key": "2:9M",
+      "enabled": true
+    },
+    {
+      "key": "2:12M",
+      "enabled": true
+    },
+    {
+      "key": "2:24M",
+      "enabled": true
+    },
+    {
+      "key": "2:36M",
+      "enabled": true
+    },
+    {
+      "key": "2:48M",
+      "enabled": true
+    },
+    {
+      "key": "2:60M",
+      "enabled": true
+    }
+  ]
+}
