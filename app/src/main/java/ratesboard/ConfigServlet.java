@@ -206,9 +206,12 @@ public class ConfigServlet extends HttpServlet {
             URL url = new URL(fullTargetUrl);
             conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("GET");
+            conn.setInstanceFollowRedirects(true);
             conn.setConnectTimeout(PROXY_CONNECT_TIMEOUT_MS);
             conn.setReadTimeout(PROXY_READ_TIMEOUT_MS);
             conn.setUseCaches(false);
+            conn.setRequestProperty("User-Agent",
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
             conn.setRequestProperty("Accept", "application/json, text/plain, */*");
             conn.setRequestProperty("Cache-Control", "no-cache");
 
