@@ -137,17 +137,17 @@ body {
 
 .rates-table thead th {
   height: var(--header-height);
-  padding: 0 clamp(10px, 1.4vw, 24px);
+  padding: 4px clamp(6px, 0.9vw, 18px);
   color: #ffffff;
-  font-size: clamp(14px, 1.45vw, 24px);
+  font-size: clamp(12px, 1.28vw, 22px);
   font-weight: 700;
   letter-spacing: 0.01em;
+  line-height: 1.2;
   text-align: center;
   vertical-align: middle;
   position: relative;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: keep-all;
 }
 
 .rates-table thead th.col-left {
@@ -316,18 +316,18 @@ body {
 }
 
 /* Column widths for Exchange Rate (ty-gia) */
-.table-tygia .col-ccy-code { width: 14%; }
-.table-tygia .col-ccy-name { width: 32%; }
-.table-tygia .col-buy-cash { width: 18%; }
-.table-tygia .col-buy-transfer { width: 18%; }
-.table-tygia .col-sell { width: 18%; }
+.table-tygia .col-ccy-code { width: 15%; }
+.table-tygia .col-ccy-name { width: 28%; }
+.table-tygia .col-buy-cash { width: 19%; }
+.table-tygia .col-buy-transfer { width: 22%; }
+.table-tygia .col-sell { width: 16%; }
 
 /* Column widths for Interest Rate (lai-suat) */
-.table-laisuat .col-rate-type { width: 26%; }
-.table-laisuat .col-rate-term { width: 23%; }
-.table-laisuat .col-rate-vnd { width: 17%; }
-.table-laisuat .col-rate-eur { width: 17%; }
-.table-laisuat .col-rate-usd { width: 17%; }
+.table-laisuat .col-rate-type { width: 24%; }
+.table-laisuat .col-rate-term { width: 19%; }
+.table-laisuat .col-rate-vnd { width: 19%; }
+.table-laisuat .col-rate-eur { width: 19%; }
+.table-laisuat .col-rate-usd { width: 19%; }
 
 /* Footer bar: page indicator + 10s progress bar */
 .board-footer {
@@ -419,6 +419,23 @@ body {
   font-weight: 600;
 }
 
+/* Responsive header tuning: never truncate header text */
+@media (max-width: 1366px) {
+  .rates-table thead th {
+    font-size: clamp(11px, 1.2vw, 18px);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+}
+
+@media (max-width: 1024px) {
+  .rates-table thead th {
+    font-size: clamp(10px, 1.25vw, 15px);
+    font-weight: 500;
+    padding: 4px 6px;
+  }
+}
+
 /* Portrait 9:16 signage adjustments */
 @media (orientation: portrait) {
   :root {
@@ -452,8 +469,10 @@ body {
   }
 
   .rates-table thead th {
-    font-size: clamp(12px, 2.1vw, 20px);
-    padding: 0 clamp(6px, 1.4vw, 14px);
+    font-size: clamp(10px, 1.68vw, 17px);
+    font-weight: 600;
+    letter-spacing: 0;
+    padding: 4px clamp(4px, 0.8vw, 10px);
   }
 
   .rates-table tbody td {
@@ -461,17 +480,17 @@ body {
     padding: 0 clamp(6px, 1.4vw, 14px);
   }
 
-  .table-tygia .col-ccy-code { width: 13%; }
-  .table-tygia .col-ccy-name { width: 31%; }
-  .table-tygia .col-buy-cash { width: 18.5%; }
-  .table-tygia .col-buy-transfer { width: 19%; }
-  .table-tygia .col-sell { width: 18.5%; }
+  .table-tygia .col-ccy-code { width: 15%; }
+  .table-tygia .col-ccy-name { width: 26%; }
+  .table-tygia .col-buy-cash { width: 19%; }
+  .table-tygia .col-buy-transfer { width: 23%; }
+  .table-tygia .col-sell { width: 17%; }
 
-  .table-laisuat .col-rate-type { width: 27%; }
-  .table-laisuat .col-rate-term { width: 22%; }
-  .table-laisuat .col-rate-vnd { width: 17%; }
-  .table-laisuat .col-rate-eur { width: 17%; }
-  .table-laisuat .col-rate-usd { width: 17%; }
+  .table-laisuat .col-rate-type { width: 24%; }
+  .table-laisuat .col-rate-term { width: 19%; }
+  .table-laisuat .col-rate-vnd { width: 19%; }
+  .table-laisuat .col-rate-eur { width: 19%; }
+  .table-laisuat .col-rate-usd { width: 19%; }
 
   .bg-decor {
     width: clamp(180px, 38vw, 320px);
