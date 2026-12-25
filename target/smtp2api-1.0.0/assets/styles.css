@@ -1,4 +1,4 @@
-/* Vietcombank-inspired Digital Signage Theme (16:9 Landscape & 9:16 Portrait) */
+/* Vietcombank-inspired Digital Signage Theme (IE11 / MagicINFO I-Player / Tizen / Modern Browsers) */
 :root {
   --vcb-dark-green: #005030;
   --vcb-green: #006b3f;
@@ -28,8 +28,10 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  font-family: 'Manrope', 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Manrope', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: #1c2b39;
   color: var(--text-primary);
+  background: #f5f8fb;
   background: linear-gradient(160deg, var(--bg-top) 0%, #f3f7fc 48%, var(--bg-bottom) 100%);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -39,20 +41,26 @@ body {
 /* Main full-viewport signage container */
 .board {
   position: relative;
+  width: 100%;
+  height: 100%;
   width: 100vw;
   height: 100vh;
+  display: -ms-flexbox;
   display: flex;
+  -ms-flex-direction: column;
   flex-direction: column;
+  padding: 32px 84px 24px;
   padding: clamp(24px, 3.8vh, 52px) clamp(48px, 7.5vw, 140px) clamp(20px, 3.2vh, 44px);
   overflow: hidden;
   z-index: 1;
 }
 
-/* Subtle decorative background graphic in bottom-right (inspired by VCB signage) */
+/* Subtle decorative background graphic in bottom-right */
 .bg-decor {
   position: fixed;
   right: 0;
   bottom: 0;
+  width: 320px;
   width: clamp(220px, 26vw, 460px);
   height: auto;
   pointer-events: none;
@@ -62,61 +70,81 @@ body {
 
 /* Header area */
 .board-header {
+  display: -ms-flexbox;
   display: flex;
+  -ms-flex-align: end;
   align-items: flex-end;
+  -ms-flex-pack: justify;
   justify-content: space-between;
-  gap: 16px;
+  margin-bottom: 18px;
   margin-bottom: clamp(14px, 2.2vh, 28px);
+  -ms-flex-negative: 0;
   flex-shrink: 0;
 }
 
 .title-group {
+  display: -ms-flexbox;
   display: flex;
+  -ms-flex-direction: column;
   flex-direction: column;
-  gap: 4px;
 }
 
 .board-title {
+  font-size: 36px;
   font-size: clamp(24px, 3.2vw, 48px);
   font-weight: 800;
+  color: #005030;
   color: var(--vcb-dark-green);
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
 
 .board-subtitle {
+  font-size: 15px;
   font-size: clamp(12px, 1.15vw, 18px);
   font-weight: 500;
+  color: #4a5d70;
   color: var(--text-secondary);
 }
 
 .meta-group {
+  display: -ms-flexbox;
   display: flex;
+  -ms-flex-direction: column;
   flex-direction: column;
+  -ms-flex-align: end;
   align-items: flex-end;
-  gap: 6px;
   text-align: right;
+  -ms-flex-negative: 0;
   flex-shrink: 0;
 }
 
 .updated-time {
+  font-size: 15px;
   font-size: clamp(12px, 1.1vw, 18px);
   font-weight: 600;
+  color: #4a5d70;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
 }
 
 .unit-note {
+  font-size: 13px;
   font-size: clamp(11px, 0.95vw, 15px);
   font-weight: 500;
+  color: #6c7f92;
   color: var(--text-muted);
 }
 
 /* Table wrapper fills remaining height */
 .table-stage {
+  -ms-flex: 1 1 auto;
   flex: 1 1 auto;
   min-height: 0;
+  display: -ms-flexbox;
   display: flex;
+  -ms-flex-direction: column;
   flex-direction: column;
   position: relative;
   z-index: 2;
@@ -131,20 +159,26 @@ body {
   border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 2px 12px rgba(16, 36, 56, 0.06);
+  border: 1px solid #e5e9ef;
   border: 1px solid var(--row-border);
 }
 
 /* Vietcombank signature green header with centered text and full vertical dividers */
 .rates-table thead tr {
+  background: #8cb836;
   background: linear-gradient(90deg, var(--vcb-lime-start) 0%, var(--vcb-lime-end) 100%);
 }
 
 .rates-table thead th,
 .rates-table thead th.col-left,
 .rates-table thead th.col-right {
+  height: 54px;
   height: var(--header-height);
+  padding: 4px 12px;
   padding: 4px clamp(6px, 0.9vw, 18px);
+  background: #8cb836;
   color: #ffffff;
+  font-size: 17px;
   font-size: clamp(12px, 1.28vw, 22px);
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -170,23 +204,30 @@ body {
 }
 
 .rates-table tbody tr {
+  height: 54px;
   height: var(--row-height);
 }
 
 .rates-table tbody tr:nth-child(odd) td {
+  background: #ffffff;
   background: var(--row-odd);
 }
 
 .rates-table tbody tr:nth-child(even) td {
+  background: #f8f9fb;
   background: var(--row-even);
 }
 
 .rates-table tbody td {
+  padding: 0 16px;
   padding: 0 clamp(10px, 1.4vw, 24px);
+  font-size: 18px;
   font-size: clamp(14px, 1.4vw, 23px);
   font-weight: 500;
+  color: #1c2b39;
   color: var(--text-primary);
   vertical-align: middle;
+  border-bottom: 1px solid #e5e9ef;
   border-bottom: 1px solid var(--row-border);
   white-space: nowrap;
   overflow: hidden;
@@ -195,6 +236,7 @@ body {
 }
 
 .rates-table tbody td:not(:last-child) {
+  border-right: 1px solid #edf0f4;
   border-right: 1px solid var(--col-border);
 }
 
@@ -217,57 +259,54 @@ body {
 
 .cell-code {
   font-weight: 800;
+  color: #005030;
   color: var(--vcb-dark-green);
   letter-spacing: 0.03em;
   overflow: visible;
   text-overflow: clip;
+  padding: 0 8px;
   padding: 0 clamp(6px, 0.8vw, 14px);
 }
 
+/* Centered block with fixed code width so all flags align vertically in a razor-straight column */
 .ccy-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  min-width: clamp(68px, 6.4vw, 108px);
-  max-width: 100%;
-  gap: clamp(6px, 0.7vw, 12px);
+  display: inline-block;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 .ccy-flag {
+  display: inline-block;
+  vertical-align: middle;
+  width: 36px;
   width: clamp(30px, 2.8vw, 45px);
+  height: 24px;
   height: clamp(20px, 1.87vw, 30px);
+  margin-right: 10px;
+  margin-right: clamp(7px, 0.75vw, 13px);
   border-radius: 4px;
   object-fit: cover;
-  flex-shrink: 0;
   box-shadow: 0 1px 4px rgba(0, 40, 24, 0.18);
   background: #ffffff;
 }
 
-.th-currency {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(6px, 0.6vw, 10px);
-}
-
-.th-flag {
-  width: clamp(24px, 2.1vw, 33px);
-  height: clamp(16px, 1.4vw, 22px);
-  border-radius: 3px;
-  object-fit: cover;
-  flex-shrink: 0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
-  background: #ffffff;
+.ccy-badge span {
+  display: inline-block;
+  vertical-align: middle;
+  width: 3.8ch;
+  text-align: left;
 }
 
 .cell-name {
   font-weight: 600;
+  color: #1c2b39;
   color: var(--text-primary);
   text-transform: uppercase;
 }
 
 .cell-type {
   font-weight: 700;
+  color: #005030;
   color: var(--vcb-dark-green);
 }
 
@@ -277,12 +316,14 @@ body {
 }
 
 .cell-rate-muted {
+  color: #6c7f92;
   color: var(--text-muted);
   font-weight: 500;
 }
 
 .cell-rate-highlight {
   font-weight: 800;
+  color: #005030;
   color: var(--vcb-dark-green);
 }
 
@@ -302,21 +343,28 @@ body {
 
 /* Footer bar: page indicator + 10s progress bar */
 .board-footer {
+  -ms-flex-negative: 0;
   flex-shrink: 0;
+  display: -ms-flexbox;
   display: flex;
+  -ms-flex-align: center;
   align-items: center;
+  -ms-flex-pack: justify;
   justify-content: space-between;
-  gap: 16px;
+  padding-top: 14px;
   padding-top: clamp(10px, 1.6vh, 20px);
   position: relative;
   z-index: 2;
 }
 
 .status-info {
+  display: -ms-flexbox;
   display: flex;
+  -ms-flex-align: center;
   align-items: center;
-  gap: 10px;
+  font-size: 13px;
   font-size: clamp(11px, 1vw, 15px);
+  color: #6c7f92;
   color: var(--text-muted);
   font-weight: 500;
 }
@@ -324,9 +372,12 @@ body {
 .status-dot {
   width: 9px;
   height: 9px;
+  margin-right: 10px;
   border-radius: 50%;
+  background: #8cb836;
   background: var(--vcb-lime-start);
-  box-shadow: 0 0 0 3px rgba(118, 188, 33, 0.22);
+  box-shadow: 0 0 0 3px rgba(140, 184, 54, 0.22);
+  -ms-flex-negative: 0;
   flex-shrink: 0;
 }
 
@@ -336,20 +387,24 @@ body {
 }
 
 .pager {
+  display: -ms-flexbox;
   display: flex;
+  -ms-flex-align: center;
   align-items: center;
-  gap: 12px;
 }
 
 .page-dots {
+  display: -ms-flexbox;
   display: flex;
+  -ms-flex-align: center;
   align-items: center;
-  gap: 6px;
+  margin-right: 12px;
 }
 
 .page-dot {
   width: 8px;
   height: 8px;
+  margin-right: 6px;
   border-radius: 999px;
   background: rgba(0, 80, 48, 0.2);
   transition: all 0.3s ease;
@@ -357,17 +412,22 @@ body {
 
 .page-dot.is-active {
   width: 24px;
+  background: #8cb836;
   background: var(--vcb-lime-start);
 }
 
 .page-label {
+  font-size: 14px;
   font-size: clamp(12px, 1.05vw, 16px);
   font-weight: 700;
+  color: #005030;
   color: var(--vcb-dark-green);
   font-variant-numeric: tabular-nums;
+  margin-right: 12px;
 }
 
 .progress-track {
+  width: 120px;
   width: clamp(90px, 10vw, 160px);
   height: 5px;
   border-radius: 999px;
@@ -379,20 +439,26 @@ body {
   height: 100%;
   width: 0%;
   border-radius: 999px;
+  background: #8cb836;
   background: linear-gradient(90deg, var(--vcb-lime-start), var(--vcb-green));
 }
 
 .state-message {
   text-align: center;
   padding: 48px 16px;
+  font-size: 18px;
   font-size: clamp(16px, 1.5vw, 24px);
+  color: #4a5d70;
   color: var(--text-secondary);
   font-weight: 600;
 }
 
 /* Responsive header tuning: never truncate header text */
 @media (max-width: 1366px) {
-  .rates-table thead th {
+  .rates-table thead th,
+  .rates-table thead th.col-left,
+  .rates-table thead th.col-right {
+    font-size: 15px;
     font-size: clamp(11px, 1.2vw, 18px);
     font-weight: 600;
     letter-spacing: 0;
@@ -400,7 +466,10 @@ body {
 }
 
 @media (max-width: 1024px) {
-  .rates-table thead th {
+  .rates-table thead th,
+  .rates-table thead th.col-left,
+  .rates-table thead th.col-right {
+    font-size: 13px;
     font-size: clamp(10px, 1.25vw, 15px);
     font-weight: 500;
     padding: 4px 6px;
@@ -415,54 +484,69 @@ body {
   }
 
   .board {
+    padding: 28px 32px 22px;
     padding: clamp(22px, 3vh, 46px) clamp(24px, 5vw, 56px) clamp(18px, 2.4vh, 36px);
   }
 
   .board-header {
+    -ms-flex-direction: column;
     flex-direction: column;
+    -ms-flex-align: start;
     align-items: flex-start;
-    gap: 6px;
+    margin-bottom: 16px;
     margin-bottom: clamp(12px, 1.6vh, 22px);
   }
 
   .meta-group {
+    -ms-flex-align: start;
     align-items: flex-start;
     text-align: left;
+    margin-top: 6px;
   }
 
   .board-title {
+    font-size: 30px;
     font-size: clamp(24px, 4.8vw, 44px);
   }
 
   .board-subtitle,
   .updated-time {
+    font-size: 14px;
     font-size: clamp(12px, 2.1vw, 18px);
   }
 
-  .rates-table thead th {
+  .rates-table thead th,
+  .rates-table thead th.col-left,
+  .rates-table thead th.col-right {
+    font-size: 13px;
     font-size: clamp(10px, 1.68vw, 17px);
     font-weight: 600;
     letter-spacing: 0;
+    padding: 4px 6px;
     padding: 4px clamp(4px, 0.8vw, 10px);
   }
 
   .rates-table tbody td {
+    font-size: 14px;
     font-size: clamp(12px, 2.05vw, 19px);
+    padding: 0 8px;
     padding: 0 clamp(6px, 1.4vw, 14px);
   }
 
-  .ccy-badge {
-    min-width: 0;
-    gap: 6px;
-  }
-
   .ccy-flag {
-    width: clamp(22px, 3.4vw, 32px);
-    height: clamp(15px, 2.27vw, 21px);
+    width: 24px;
+    width: clamp(22px, 3.2vw, 32px);
+    height: 16px;
+    height: clamp(15px, 2.13vw, 21px);
+    margin-right: 6px;
   }
 
-  .table-tygia .col-ccy-code { width: 15%; }
-  .table-tygia .col-ccy-name { width: 26%; }
+  .ccy-badge span {
+    width: 3.6ch;
+  }
+
+  .table-tygia .col-ccy-code { width: 16%; }
+  .table-tygia .col-ccy-name { width: 25%; }
   .table-tygia .col-buy-cash { width: 19%; }
   .table-tygia .col-buy-transfer { width: 23%; }
   .table-tygia .col-sell { width: 17%; }
@@ -474,6 +558,7 @@ body {
   .table-laisuat .col-rate-usd { width: 19%; }
 
   .bg-decor {
+    width: 220px;
     width: clamp(180px, 38vw, 320px);
     opacity: 0.78;
   }

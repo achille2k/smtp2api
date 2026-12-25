@@ -17,6 +17,24 @@
     '2:12M', '2:24M', '2:36M', '2:48M', '2:60M'
   ];
 
+  function getQueryParam(name) {
+    var search = window.location.search || '';
+    if (search.charAt(0) === '?') {
+      search = search.slice(1);
+    }
+    if (!search) return null;
+    var pairs = search.split('&');
+    for (var i = 0; i < pairs.length; i++) {
+      var eq = pairs[i].indexOf('=');
+      var k = eq >= 0 ? pairs[i].slice(0, eq) : pairs[i];
+      if (decodeURIComponent(k.replace(/\+/g, ' ')) === name) {
+        var v = eq >= 0 ? pairs[i].slice(eq + 1) : '';
+        return decodeURIComponent(v.replace(/\+/g, ' '));
+      }
+    }
+    return null;
+  }
+
   function randomCacheBuster() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   }
@@ -24,6 +42,43 @@
   function buildApiUrl(baseUrl) {
     var sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
     return baseUrl + sep + 't=' + encodeURIComponent(randomCacheBuster());
+  }
+
+  // Pure XMLHttpRequest GET JSON (compatible with IE11, MagicINFO I-Player, Tizen, Chrome)
+  function httpGetJson(url, onSuccess, onError) {
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.timeout = 15000;
+      try {
+        xhr.setRequestHeader('Accept', 'application/json');
+        xhr.setRequestHeader('Cache-Control', 'no-cache');
+      } catch (e) {
+        // ignore restricted headers
+      }
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            var parsed = JSON.parse(xhr.responseText);
+            onSuccess(parsed);
+          } catch (parseErr) {
+            onError(new Error('JSON invalid'));
+          }
+        } else {
+          onError(new Error('HTTP ' + (xhr.status || 'Network')));
+        }
+      };
+      xhr.onerror = function () {
+        onError(new Error('Network error'));
+      };
+      xhr.ontimeout = function () {
+        onError(new Error('Timeout'));
+      };
+      xhr.send();
+    } catch (ex) {
+      onError(ex);
+    }
   }
 
   function getInterestKey(item) {
@@ -35,7 +90,7 @@
   }
 
   function applyOrderAndFilter(rawList, savedItems, defaultOrder, keyFn) {
-    var hasSaved = Array.isArray(savedItems) && savedItems.length > 0;
+    var hasSaved = Object.prototype.toString.call(savedItems) === '[object Array]' && savedItems.length > 0;
     var enabledMap = {};
     var orderMap = {};
 
@@ -70,7 +125,11 @@
       return a.originalIndex - b.originalIndex;
     });
 
-    return filtered.map(function (x) { return x.item; });
+    var out = [];
+    for (var m = 0; m < filtered.length; m++) {
+      out.push(filtered[m].item);
+    }
+    return out;
   }
 
   function formatNumber(val) {
@@ -78,10 +137,10 @@
     if (!isFinite(num)) {
       return '0.00';
     }
-    return num.toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
+    var fixed = num.toFixed(2);
+    var parts = fixed.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.');
   }
 
   function formatPercent(val) {
@@ -89,10 +148,7 @@
     if (!isFinite(num) || num === 0) {
       return '-';
     }
-    return (num * 100).toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    }) + '%';
+    return formatNumber(num * 100) + '%';
   }
 
   function formatUpdatedDate(isoStr) {
@@ -107,6 +163,12 @@
     return clean;
   }
 
+  function formatTimeNow() {
+    var d = new Date();
+    function pad(n) { return n < 10 ? '0' + n : String(n); }
+    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
   function escapeHtml(text) {
     return String(text == null ? '' : text)
       .replace(/&/g, '&amp;')
@@ -115,11 +177,26 @@
       .replace(/"/g, '&quot;');
   }
 
+  function setClass(el, className, enabled) {
+    if (!el) return;
+    if (el.classList) {
+      if (enabled) el.classList.add(className);
+      else el.classList.remove(className);
+    } else {
+      var classes = (el.className || '').split(/\s+/);
+      var out = [];
+      for (var i = 0; i < classes.length; i++) {
+        if (classes[i] && classes[i] !== className) out.push(classes[i]);
+      }
+      if (enabled) out.push(className);
+      el.className = out.join(' ');
+    }
+  }
+
   function initRatesBoard(options) {
-    var params = new URLSearchParams(window.location.search);
-    var urlApiOverride = params.get('api');
-    var urlPageMsOverride = Number(params.get('pageMs')) || 0;
-    var urlRefreshMsOverride = Number(params.get('refreshMs')) || 0;
+    var urlApiOverride = getQueryParam('api');
+    var urlPageMsOverride = Number(getQueryParam('pageMs')) || 0;
+    var urlRefreshMsOverride = Number(getQueryParam('refreshMs')) || 0;
 
     var apiUrl = urlApiOverride || options.apiUrl;
     var pageIntervalMs = urlPageMsOverride || DEFAULT_PAGE_SECONDS * 1000;
@@ -142,28 +219,23 @@
     var rowsPerPage = 10;
     var pageTimer = null;
     var refreshTimer = null;
-    var progressAnim = null;
+    var progressTimer = null;
 
     function calculateRowsPerPage() {
+      var winW = window.innerWidth || document.documentElement.clientWidth || 1280;
+      var winH = window.innerHeight || document.documentElement.clientHeight || 720;
+      var isLandscape = winW >= winH;
+
       if (!tableStage || !thead) {
-        return 10;
+        return isLandscape ? 10 : 16;
       }
-      var stageHeight = tableStage.clientHeight;
-      var headerHeight = thead.getBoundingClientRect().height || 56;
-      var spacer = 12;
-      var available = stageHeight - headerHeight - spacer;
+      var stageHeight = tableStage.clientHeight || (winH - 180);
+      var headerRect = thead.getBoundingClientRect();
+      var headerHeight = (headerRect && headerRect.height) ? headerRect.height : 56;
+      var available = stageHeight - headerHeight - 8;
 
-      var rootStyles = getComputedStyle(document.documentElement);
-      var tempRow = document.createElement('div');
-      tempRow.style.height = rootStyles.getPropertyValue('--row-height').trim() || '56px';
-      tempRow.style.position = 'absolute';
-      tempRow.style.visibility = 'hidden';
-      document.body.appendChild(tempRow);
-      var rowHeight = tempRow.getBoundingClientRect().height || 56;
-      document.body.removeChild(tempRow);
-
+      var rowHeight = isLandscape ? Math.max(48, Math.min(80, winH * 0.067)) : Math.max(40, Math.min(64, winH * 0.042));
       var computed = Math.floor(available / rowHeight);
-      var isLandscape = window.innerWidth >= window.innerHeight;
       var maxRows = isLandscape ? 10 : 20;
       if (computed < 4) computed = 4;
       if (computed > maxRows) computed = maxRows;
@@ -198,23 +270,24 @@
 
     function restartProgressBar(totalPages) {
       if (!progressFill) return;
-      if (progressAnim) {
-        cancelAnimationFrame(progressAnim);
-        progressAnim = null;
+      if (progressTimer) {
+        clearInterval(progressTimer);
+        progressTimer = null;
       }
       if (totalPages <= 1) {
         progressFill.style.width = '0%';
         return;
       }
-      var start = performance.now();
-      function tick(now) {
-        var pct = Math.min(100, ((now - start) / pageIntervalMs) * 100);
-        progressFill.style.width = pct + '%';
-        if (pct < 100) {
-          progressAnim = requestAnimationFrame(tick);
+      var start = Date.now();
+      progressFill.style.width = '0%';
+      progressTimer = setInterval(function () {
+        var pct = Math.min(100, ((Date.now() - start) / pageIntervalMs) * 100);
+        progressFill.style.width = pct.toFixed(1) + '%';
+        if (pct >= 100) {
+          clearInterval(progressTimer);
+          progressTimer = null;
         }
-      }
-      progressAnim = requestAnimationFrame(tick);
+      }, 100);
     }
 
     function renderPage(animate) {
@@ -242,11 +315,11 @@
       };
 
       if (animate) {
-        tbody.classList.add('is-fading');
+        setClass(tbody, 'is-fading', true);
         setTimeout(function () {
           renderContent();
-          tbody.classList.remove('is-fading');
-        }, 220);
+          setClass(tbody, 'is-fading', false);
+        }, 200);
       } else {
         renderContent();
       }
@@ -278,9 +351,7 @@
     }
 
     function setStatus(ok, message) {
-      if (statusDot) {
-        statusDot.classList.toggle('is-error', !ok);
-      }
+      setClass(statusDot, 'is-error', !ok);
       if (statusText) {
         statusText.textContent = message;
       }
@@ -307,40 +378,14 @@
       }
     }
 
-    function fetchServerConfig() {
-      return fetch(buildApiUrl('api/config'), {
-        method: 'GET',
-        cache: 'no-store',
-        headers: { 'Accept': 'application/json' }
-      })
-        .then(function (res) {
-          if (!res.ok) return null;
-          return res.json();
-        })
-        .then(function (cfg) {
-          if (cfg) applyServerConfig(cfg);
-          return cfg;
-        })
-        .catch(function () {
-          return null;
-        });
-    }
-
     function fetchRatesData() {
       var url = buildApiUrl(apiUrl);
-      return fetch(url, {
-        method: 'GET',
-        cache: 'no-store',
-        headers: { 'Accept': 'application/json' }
-      })
-        .then(function (res) {
-          if (!res.ok) {
-            throw new Error('HTTP ' + res.status);
-          }
-          return res.json();
-        })
-        .then(function (data) {
-          var rawList = Array.isArray(data && data.rateList) ? data.rateList : [];
+      httpGetJson(
+        url,
+        function (data) {
+          var rawList = (data && Object.prototype.toString.call(data.rateList) === '[object Array]')
+            ? data.rateList
+            : [];
           var list;
           if (options.boardType === 'tygia') {
             list = applyOrderAndFilter(
@@ -373,32 +418,40 @@
             updatedEl.textContent = 'Cập nhật: ' + formatUpdatedDate(data.updatedDate);
           }
 
-          var nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });
           var sec = Math.round(refreshIntervalMs / 1000);
-          setStatus(true, 'Đồng bộ lúc ' + nowStr + ' (tự động cập nhật mỗi ' + sec + ' giây)');
+          setStatus(true, 'Đồng bộ lúc ' + formatTimeNow() + ' (tự động cập nhật mỗi ' + sec + ' giây)');
 
           renderPage(false);
           if (!pageTimer || prevTotalPages !== newTotalPages) {
             schedulePageRotation();
           }
-        })
-        .catch(function (err) {
-          var nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+        },
+        function (err) {
           records = [];
           currentPage = 0;
           if (updatedEl) {
             updatedEl.textContent = 'Mất kết nối dữ liệu';
           }
-          setStatus(false, 'Lỗi kết nối API lúc ' + nowStr + ' (' + err.message + ')');
+          setStatus(false, 'Lỗi kết nối API lúc ' + formatTimeNow() + ' (' + (err && err.message ? err.message : 'Error') + ')');
           tbody.innerHTML =
             '<tr><td colspan="' + options.colSpan + '" class="state-message">Không thể tải dữ liệu từ API. Hệ thống sẽ tự động thử lại...</td></tr>';
           renderPager(1);
           schedulePageRotation();
-        });
+        }
+      );
     }
 
     function syncAll() {
-      fetchServerConfig().then(fetchRatesData);
+      httpGetJson(
+        buildApiUrl('api/config'),
+        function (cfg) {
+          applyServerConfig(cfg);
+          fetchRatesData();
+        },
+        function () {
+          fetchRatesData();
+        }
+      );
     }
 
     var resizeTimer = null;
