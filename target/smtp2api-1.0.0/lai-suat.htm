@@ -25,9 +25,9 @@
           <tr>
             <th class="col-rate-type">Loại tiền gửi</th>
             <th class="col-rate-term">Kỳ hạn</th>
-            <th class="col-rate-vnd col-right">VND (%/năm)</th>
-            <th class="col-rate-eur col-right">EUR (%/năm)</th>
-            <th class="col-rate-usd col-right">USD (%/năm)</th>
+            <th class="col-rate-vnd">VND (%/năm)</th>
+            <th class="col-rate-eur">EUR (%/năm)</th>
+            <th class="col-rate-usd">USD (%/năm)</th>
           </tr>
         </thead>
         <tbody id="rates-body">
@@ -85,11 +85,11 @@
         var usd = rb.formatPercent(item.usdRate);
         return (
           '<tr>' +
-            '<td class="col-left cell-type">' + rb.escapeHtml(item.rateType) + '</td>' +
+            '<td class="col-center cell-type">' + rb.escapeHtml(item.rateType) + '</td>' +
             '<td class="col-center">' + rb.escapeHtml(item.rateName) + '</td>' +
-            '<td class="col-right ' + (vnd === '-' ? 'cell-rate-muted' : 'cell-rate-highlight') + '">' + vnd + '</td>' +
-            '<td class="col-right ' + (eur === '-' ? 'cell-rate-muted' : 'cell-rate') + '">' + eur + '</td>' +
-            '<td class="col-right ' + (usd === '-' ? 'cell-rate-muted' : 'cell-rate') + '">' + usd + '</td>' +
+            '<td class="col-center ' + (vnd === '-' ? 'cell-rate-muted' : 'cell-rate-highlight') + '">' + vnd + '</td>' +
+            '<td class="col-center ' + (eur === '-' ? 'cell-rate-muted' : 'cell-rate') + '">' + eur + '</td>' +
+            '<td class="col-center ' + (usd === '-' ? 'cell-rate-muted' : 'cell-rate') + '">' + usd + '</td>' +
           '</tr>'
         );
       }

@@ -2,13 +2,14 @@
 :root {
   --vcb-dark-green: #005030;
   --vcb-green: #006b3f;
-  --vcb-lime-start: #76bc21;
-  --vcb-lime-end: #58b947;
-  --bg-top: #eef4fa;
-  --bg-bottom: #f7fafd;
-  --row-even: rgba(255, 255, 255, 0.88);
-  --row-odd: rgba(226, 236, 247, 0.72);
-  --row-border: rgba(196, 212, 228, 0.55);
+  --vcb-lime-start: #8cb836;
+  --vcb-lime-end: #8cb836;
+  --bg-top: #f4f7fa;
+  --bg-bottom: #f9fbfd;
+  --row-odd: #ffffff;
+  --row-even: #f8f9fb;
+  --row-border: #e5e9ef;
+  --col-border: #edf0f4;
   --text-primary: #1c2b39;
   --text-secondary: #4a5d70;
   --text-muted: #6c7f92;
@@ -126,16 +127,21 @@ body {
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
-  background: transparent;
+  background: #ffffff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(16, 36, 56, 0.06);
+  border: 1px solid var(--row-border);
 }
 
-/* Vietcombank signature lime-green rounded header */
+/* Vietcombank signature green header with centered text and full vertical dividers */
 .rates-table thead tr {
   background: linear-gradient(90deg, var(--vcb-lime-start) 0%, var(--vcb-lime-end) 100%);
-  box-shadow: 0 4px 14px rgba(88, 185, 71, 0.22);
 }
 
-.rates-table thead th {
+.rates-table thead th,
+.rates-table thead th.col-left,
+.rates-table thead th.col-right {
   height: var(--header-height);
   padding: 4px clamp(6px, 0.9vw, 18px);
   color: #ffffff;
@@ -148,42 +154,11 @@ body {
   position: relative;
   white-space: normal;
   word-break: keep-all;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
 }
 
-.rates-table thead th.col-left {
-  text-align: left;
-}
-
-.rates-table thead th.col-right {
-  text-align: right;
-}
-
-.rates-table thead th:first-child {
-  border-top-left-radius: 10px;
-  border-bottom-left-radius: 10px;
-}
-
-.rates-table thead th:last-child {
-  border-top-right-radius: 10px;
-  border-bottom-right-radius: 10px;
-}
-
-/* Subtle vertical dividers in header */
-.rates-table thead th:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 22%;
-  height: 56%;
-  width: 1px;
-  background: rgba(255, 255, 255, 0.35);
-}
-
-/* Spacer gap between header and body */
-.rates-table tbody::before {
-  content: '';
-  display: block;
-  height: clamp(6px, 1vh, 12px);
+.rates-table thead th:not(:last-child) {
+  border-right: 1px solid rgba(255, 255, 255, 0.45);
 }
 
 .rates-table tbody {
@@ -209,7 +184,7 @@ body {
 .rates-table tbody td {
   padding: 0 clamp(10px, 1.4vw, 24px);
   font-size: clamp(14px, 1.4vw, 23px);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
   vertical-align: middle;
   border-bottom: 1px solid var(--row-border);
@@ -219,18 +194,10 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.rates-table tbody tr:first-child td:first-child {
-  border-top-left-radius: 8px;
+.rates-table tbody td:not(:last-child) {
+  border-right: 1px solid var(--col-border);
 }
-.rates-table tbody tr:first-child td:last-child {
-  border-top-right-radius: 8px;
-}
-.rates-table tbody tr:last-child td:first-child {
-  border-bottom-left-radius: 8px;
-}
-.rates-table tbody tr:last-child td:last-child {
-  border-bottom-right-radius: 8px;
-}
+
 .rates-table tbody tr:last-child td {
   border-bottom: none;
 }
@@ -252,14 +219,18 @@ body {
   font-weight: 800;
   color: var(--vcb-dark-green);
   letter-spacing: 0.03em;
+  overflow: visible;
+  text-overflow: clip;
+  padding: 0 clamp(6px, 0.8vw, 14px);
 }
 
 .ccy-badge {
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
-  min-width: clamp(82px, 7.6vw, 120px);
-  gap: clamp(8px, 0.9vw, 14px);
+  min-width: clamp(68px, 6.4vw, 108px);
+  max-width: 100%;
+  gap: clamp(6px, 0.7vw, 12px);
 }
 
 .ccy-flag {
@@ -478,6 +449,16 @@ body {
   .rates-table tbody td {
     font-size: clamp(12px, 2.05vw, 19px);
     padding: 0 clamp(6px, 1.4vw, 14px);
+  }
+
+  .ccy-badge {
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .ccy-flag {
+    width: clamp(22px, 3.4vw, 32px);
+    height: clamp(15px, 2.27vw, 21px);
   }
 
   .table-tygia .col-ccy-code { width: 15%; }
