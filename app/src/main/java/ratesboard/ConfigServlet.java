@@ -5,9 +5,14 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,15 +27,23 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Zero-dependency Servlet for persisting and serving digital signage configuration.
+ * Zero-dependency Servlet for persisting configuration and reverse-proxying internal APIs.
  * Endpoints:
- *   GET  /api/config  -> returns public config JSON (without passwordHash)
- *   POST /api/auth    -> verifies password and returns a session token
- *   POST /api/config  -> requires X-Auth-Token header; saves updated config JSON to disk
+ *   GET  /api/config   -> returns public config JSON
+ *   POST /api/auth     -> verifies SHA-256 password and returns a session token
+ *   POST /api/config   -> requires X-Auth-Token header; saves updated config JSON to disk
+ *   GET  /api/tygia    -> reverse proxy to configured tygiaApiUrl (server-to-server)
+ *   GET  /api/laisuat  -> reverse proxy to configured laisuatApiUrl (server-to-server)
  */
 public class ConfigServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private static final long TOKEN_TTL_MS = 2L * 60L * 60L * 1000L; // 2 hours
+    private static final int PROXY_CONNECT_TIMEOUT_MS = 10000;
+    private static final int PROXY_READ_TIMEOUT_MS = 15000;
+
+    private static final String DEFAULT_TYGIA_API = "https://rates-api.achille2k.workers.dev/tygia";
+    private static final String DEFAULT_LAISUAT_API = "https://rates-api.achille2k.workers.dev/laisuat";
+
     // SHA-256 hash of default admin password
     private static final String DEFAULT_PASSWORD_SHA256 =
             "0e9b19cf5d45df84fc729e4d1937bc2688e571d33b7038dfe2e7b8dc343da369";
@@ -60,12 +73,9 @@ public class ConfigServlet extends HttpServlet {
                     if (initialPwd == null || initialPwd.trim().isEmpty()) {
                         initialPwd = System.getenv("RATES_CONFIG_PASSWORD");
                     }
-                    String initialHash;
-                    if (initialPwd == null || initialPwd.trim().isEmpty()) {
-                        initialHash = DEFAULT_PASSWORD_SHA256;
-                    } else {
-                        initialHash = sha256Hex(initialPwd);
-                    }
+                    String initialHash = (initialPwd == null || initialPwd.trim().isEmpty())
+                            ? DEFAULT_PASSWORD_SHA256
+                            : sha256Hex(initialPwd);
                     Files.write(authFilePath, initialHash.getBytes(StandardCharsets.UTF_8));
                 }
                 if (!Files.exists(configFilePath)) {
@@ -95,8 +105,8 @@ public class ConfigServlet extends HttpServlet {
 
     private String getDefaultConfigJson() {
         return "{\n"
-                + "  \"tygiaApiUrl\": \"https://rates-api.achille2k.workers.dev/tygia\",\n"
-                + "  \"laisuatApiUrl\": \"https://rates-api.achille2k.workers.dev/laisuat\",\n"
+                + "  \"tygiaApiUrl\": \"" + DEFAULT_TYGIA_API + "\",\n"
+                + "  \"laisuatApiUrl\": \"" + DEFAULT_LAISUAT_API + "\",\n"
                 + "  \"pageIntervalSeconds\": 10,\n"
                 + "  \"refreshIntervalSeconds\": 30,\n"
                 + "  \"currencies\": [\n"
@@ -125,6 +135,15 @@ public class ConfigServlet extends HttpServlet {
                 + "}";
     }
 
+    private String readConfigJson() throws IOException {
+        synchronized (FILE_LOCK) {
+            if (Files.exists(configFilePath)) {
+                return new String(Files.readAllBytes(configFilePath), StandardCharsets.UTF_8);
+            }
+            return getDefaultConfigJson();
+        }
+    }
+
     @Override
     protected void doOptions(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         addCommonHeaders(resp);
@@ -135,19 +154,88 @@ public class ConfigServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         addCommonHeaders(resp);
         String servletPath = req.getServletPath();
+
         if ("/api/config".equals(servletPath)) {
-            String json;
-            synchronized (FILE_LOCK) {
-                if (Files.exists(configFilePath)) {
-                    json = new String(Files.readAllBytes(configFilePath), StandardCharsets.UTF_8);
-                } else {
-                    json = getDefaultConfigJson();
-                }
-            }
-            writeJson(resp, HttpServletResponse.SC_OK, json);
+            writeJson(resp, HttpServletResponse.SC_OK, readConfigJson());
             return;
         }
+
+        if ("/api/tygia".equals(servletPath)) {
+            handleReverseProxy(req, resp, "tygiaApiUrl", DEFAULT_TYGIA_API);
+            return;
+        }
+
+        if ("/api/laisuat".equals(servletPath)) {
+            handleReverseProxy(req, resp, "laisuatApiUrl", DEFAULT_LAISUAT_API);
+            return;
+        }
+
         writeJson(resp, HttpServletResponse.SC_NOT_FOUND, "{\"error\":\"Not Found\"}");
+    }
+
+    private void handleReverseProxy(HttpServletRequest req, HttpServletResponse resp, String configKey, String defaultUrl)
+            throws IOException {
+        String targetBaseUrl = null;
+
+        // Allow authenticated admin in config.htm to test an unsaved URL via X-Proxy-Url
+        String overrideUrl = req.getHeader("X-Proxy-Url");
+        if (overrideUrl != null && !overrideUrl.trim().isEmpty() && isValidToken(req.getHeader("X-Auth-Token"))) {
+            String candidate = overrideUrl.trim();
+            if (candidate.startsWith("http://") || candidate.startsWith("https://")) {
+                targetBaseUrl = candidate;
+            }
+        }
+
+        if (targetBaseUrl == null) {
+            String cfgJson = readConfigJson();
+            targetBaseUrl = extractJsonString(cfgJson, configKey);
+        }
+        if (targetBaseUrl == null || targetBaseUrl.trim().isEmpty()) {
+            targetBaseUrl = defaultUrl;
+        }
+
+        String cacheBuster = req.getParameter("t");
+        if (cacheBuster == null || cacheBuster.trim().isEmpty()) {
+            cacheBuster = Long.toString(System.currentTimeMillis());
+        }
+        String sep = targetBaseUrl.indexOf('?') == -1 ? "?" : "&";
+        String fullTargetUrl = targetBaseUrl + sep + "t=" + URLEncoder.encode(cacheBuster, "UTF-8");
+
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL(fullTargetUrl);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(PROXY_CONNECT_TIMEOUT_MS);
+            conn.setReadTimeout(PROXY_READ_TIMEOUT_MS);
+            conn.setUseCaches(false);
+            conn.setRequestProperty("Accept", "application/json, text/plain, */*");
+            conn.setRequestProperty("Cache-Control", "no-cache");
+
+            int status = conn.getResponseCode();
+            InputStream stream = (status >= 200 && status < 400) ? conn.getInputStream() : conn.getErrorStream();
+            byte[] responseBytes = readAllBytes(stream);
+
+            String contentType = conn.getContentType();
+            if (contentType == null || contentType.trim().isEmpty()) {
+                contentType = "application/json; charset=UTF-8";
+            }
+
+            resp.setStatus(status);
+            resp.setContentType(contentType);
+            resp.setContentLength(responseBytes.length);
+            try (OutputStream os = resp.getOutputStream()) {
+                os.write(responseBytes);
+            }
+        } catch (Exception ex) {
+            String msg = ex.getMessage() == null ? ex.getClass().getSimpleName() : ex.getMessage();
+            writeJson(resp, HttpServletResponse.SC_BAD_GATEWAY,
+                    "{\"error\":\"Upstream API unavailable\",\"detail\":\"" + escapeJson(msg) + "\"}");
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
+        }
     }
 
     @Override
@@ -172,17 +260,18 @@ public class ConfigServlet extends HttpServlet {
         if ("/api/config".equals(servletPath)) {
             String token = req.getHeader("X-Auth-Token");
             if (!isValidToken(token)) {
-                writeJson(resp, HttpServletResponse.SC_UNAUTHORIZED, "{\"ok\":false,\"error\":\"Phiên đăng nhập hết hạn hoặc chưa xác thực\"}");
+                writeJson(resp, HttpServletResponse.SC_UNAUTHORIZED,
+                        "{\"ok\":false,\"error\":\"Phiên đăng nhập hết hạn hoặc chưa xác thực\"}");
                 return;
             }
 
             String trimmed = body == null ? "" : body.trim();
             if (!trimmed.startsWith("{") || !trimmed.endsWith("}")) {
-                writeJson(resp, HttpServletResponse.SC_BAD_REQUEST, "{\"ok\":false,\"error\":\"Dữ liệu JSON không hợp lệ\"}");
+                writeJson(resp, HttpServletResponse.SC_BAD_REQUEST,
+                        "{\"ok\":false,\"error\":\"Dữ liệu JSON không hợp lệ\"}");
                 return;
             }
 
-            // Optional password update passed via X-New-Password header
             String newPassword = req.getHeader("X-New-Password");
             synchronized (FILE_LOCK) {
                 Path tmp = configFilePath.resolveSibling("rates-board-config.json.tmp");
@@ -223,7 +312,6 @@ public class ConfigServlet extends HttpServlet {
             ACTIVE_TOKENS.remove(token.trim());
             return false;
         }
-        // Slide expiration on active use
         ACTIVE_TOKENS.put(token.trim(), System.currentTimeMillis() + TOKEN_TTL_MS);
         return true;
     }
@@ -250,6 +338,20 @@ public class ConfigServlet extends HttpServlet {
             return sb.toString();
         } catch (Exception e) {
             throw new IllegalStateException("SHA-256 unavailable", e);
+        }
+    }
+
+    private byte[] readAllBytes(InputStream is) throws IOException {
+        if (is == null) {
+            return new byte[0];
+        }
+        try (InputStream in = is; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[4096];
+            int len;
+            while ((len = in.read(buf)) != -1) {
+                out.write(buf, 0, len);
+            }
+            return out.toByteArray();
         }
     }
 
@@ -281,12 +383,20 @@ public class ConfigServlet extends HttpServlet {
                 .replace("\\t", "\t");
     }
 
+    private String escapeJson(String s) {
+        if (s == null) return "";
+        return s.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\r", "")
+                .replace("\n", " ");
+    }
+
     private void addCommonHeaders(HttpServletResponse resp) {
         resp.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
         resp.setHeader("Pragma", "no-cache");
         resp.setHeader("Access-Control-Allow-Origin", "*");
         resp.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-        resp.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Auth-Token, X-New-Password");
+        resp.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Auth-Token, X-New-Password, X-Proxy-Url");
     }
 
     private void writeJson(HttpServletResponse resp, int status, String json) throws IOException {

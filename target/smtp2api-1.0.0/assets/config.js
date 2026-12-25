@@ -161,8 +161,11 @@
   }
 
   function loadCurrenciesFromApi() {
-    var url = tygiaApiInput.value.trim() || configState.tygiaApiUrl;
-    return fetch(rb.buildApiUrl(url), { cache: 'no-store' })
+    var typedUrl = tygiaApiInput.value.trim() || configState.tygiaApiUrl;
+    var headers = { 'Accept': 'application/json' };
+    if (authToken) headers['X-Auth-Token'] = authToken;
+    if (typedUrl) headers['X-Proxy-Url'] = typedUrl;
+    return fetch(rb.buildApiUrl('api/tygia'), { cache: 'no-store', headers: headers })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         var list = (data && Array.isArray(data.rateList)) ? data.rateList : [];
@@ -189,8 +192,11 @@
   }
 
   function loadInterestFromApi() {
-    var url = laisuatApiInput.value.trim() || configState.laisuatApiUrl;
-    return fetch(rb.buildApiUrl(url), { cache: 'no-store' })
+    var typedUrl = laisuatApiInput.value.trim() || configState.laisuatApiUrl;
+    var headers = { 'Accept': 'application/json' };
+    if (authToken) headers['X-Auth-Token'] = authToken;
+    if (typedUrl) headers['X-Proxy-Url'] = typedUrl;
+    return fetch(rb.buildApiUrl('api/laisuat'), { cache: 'no-store', headers: headers })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         var list = (data && Array.isArray(data.rateList)) ? data.rateList : [];

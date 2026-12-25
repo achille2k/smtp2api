@@ -19,6 +19,14 @@
         <servlet-name>ConfigServlet</servlet-name>
         <url-pattern>/api/auth</url-pattern>
     </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>ConfigServlet</servlet-name>
+        <url-pattern>/api/tygia</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>ConfigServlet</servlet-name>
+        <url-pattern>/api/laisuat</url-pattern>
+    </servlet-mapping>
 
     <welcome-file-list>
         <welcome-file>ty-gia.htm</welcome-file>

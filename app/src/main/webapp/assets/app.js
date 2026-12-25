@@ -290,14 +290,6 @@
       if (!cfg || typeof cfg !== 'object') return;
       serverConfig = cfg;
 
-      if (!urlApiOverride) {
-        if (options.boardType === 'tygia' && cfg.tygiaApiUrl) {
-          apiUrl = cfg.tygiaApiUrl;
-        } else if (options.boardType === 'laisuat' && cfg.laisuatApiUrl) {
-          apiUrl = cfg.laisuatApiUrl;
-        }
-      }
-
       if (!urlPageMsOverride && Number(cfg.pageIntervalSeconds) >= 3) {
         var newPageMs = Math.round(Number(cfg.pageIntervalSeconds) * 1000);
         if (newPageMs !== pageIntervalMs) {
