@@ -384,11 +384,16 @@
         })
         .catch(function (err) {
           var nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });
-          setStatus(false, 'Lỗi kết nối API lúc ' + nowStr + ' (' + err.message + ')');
-          if (!records.length) {
-            tbody.innerHTML =
-              '<tr><td colspan="' + options.colSpan + '" class="state-message">Không thể tải dữ liệu từ API. Hệ thống sẽ tự động thử lại...</td></tr>';
+          records = [];
+          currentPage = 0;
+          if (updatedEl) {
+            updatedEl.textContent = 'Mất kết nối dữ liệu';
           }
+          setStatus(false, 'Lỗi kết nối API lúc ' + nowStr + ' (' + err.message + ')');
+          tbody.innerHTML =
+            '<tr><td colspan="' + options.colSpan + '" class="state-message">Không thể tải dữ liệu từ API. Hệ thống sẽ tự động thử lại...</td></tr>';
+          renderPager(1);
+          schedulePageRotation();
         });
     }
 
