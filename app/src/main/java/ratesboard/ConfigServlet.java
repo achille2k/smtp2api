@@ -257,6 +257,32 @@ public class ConfigServlet extends HttpServlet {
             return;
         }
 
+        if ("/api/change-password".equals(servletPath)) {
+            String token = req.getHeader("X-Auth-Token");
+            if (!isValidToken(token)) {
+                writeJson(resp, HttpServletResponse.SC_UNAUTHORIZED,
+                        "{\"ok\":false,\"error\":\"Phiên đăng nhập hết hạn hoặc chưa xác thực\"}");
+                return;
+            }
+            String currentPassword = extractJsonString(body, "currentPassword");
+            String newPassword = extractJsonString(body, "newPassword");
+            if (currentPassword == null || !verifyPassword(currentPassword)) {
+                writeJson(resp, HttpServletResponse.SC_BAD_REQUEST,
+                        "{\"ok\":false,\"error\":\"Mật khẩu hiện tại không đúng\"}");
+                return;
+            }
+            if (newPassword == null || newPassword.trim().length() < 6) {
+                writeJson(resp, HttpServletResponse.SC_BAD_REQUEST,
+                        "{\"ok\":false,\"error\":\"Mật khẩu mới phải có ít nhất 6 ký tự\"}");
+                return;
+            }
+            synchronized (FILE_LOCK) {
+                Files.write(authFilePath, sha256Hex(newPassword.trim()).getBytes(StandardCharsets.UTF_8));
+            }
+            writeJson(resp, HttpServletResponse.SC_OK, "{\"ok\":true}");
+            return;
+        }
+
         if ("/api/config".equals(servletPath)) {
             String token = req.getHeader("X-Auth-Token");
             if (!isValidToken(token)) {

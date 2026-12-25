@@ -29,7 +29,12 @@
   var laisuatApiInput = document.getElementById('cfg-laisuat-api');
   var pageIntervalInput = document.getElementById('cfg-page-interval');
   var refreshIntervalInput = document.getElementById('cfg-refresh-interval');
-  var newPasswordInput = document.getElementById('cfg-new-password');
+  var changePwdForm = document.getElementById('change-password-form');
+  var pwdCurrentInput = document.getElementById('pwd-current');
+  var pwdNewInput = document.getElementById('pwd-new');
+  var pwdConfirmInput = document.getElementById('pwd-confirm');
+  var pwdStatusEl = document.getElementById('pwd-status');
+  var pwdSubmitBtn = document.getElementById('pwd-submit-btn');
 
   var currencyListEl = document.getElementById('currency-list');
   var interestListEl = document.getElementById('interest-list');
@@ -247,7 +252,6 @@
         laisuatApiInput.value = configState.laisuatApiUrl;
         pageIntervalInput.value = configState.pageIntervalSeconds;
         refreshIntervalInput.value = configState.refreshIntervalSeconds;
-        newPasswordInput.value = '';
 
         return Promise.all([loadCurrenciesFromApi(), loadInterestFromApi()]);
       })
@@ -504,10 +508,6 @@
       'Content-Type': 'application/json',
       'X-Auth-Token': authToken
     };
-    var newPwd = newPasswordInput.value.trim();
-    if (newPwd) {
-      headers['X-New-Password'] = newPwd;
-    }
 
     saveBtn.disabled = true;
     saveBtn.textContent = 'Đang lưu...';
@@ -533,12 +533,8 @@
           setSaveStatus((result.data && result.data.error) || 'Lưu cấu hình thất bại.', 'error');
           return;
         }
-        newPasswordInput.value = '';
         var nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });
-        setSaveStatus(
-          'Đã lưu cấu hình lên server lúc ' + nowStr + (newPwd ? ' (đã cập nhật mật khẩu mới).' : '.'),
-          'success'
-        );
+        setSaveStatus('Đã lưu cấu hình lên server lúc ' + nowStr + '.', 'success');
       })
       .catch(function (err) {
         setSaveStatus('Lỗi kết nối khi lưu: ' + err.message, 'error');
@@ -548,6 +544,78 @@
         saveBtn.textContent = 'Lưu cấu hình lên Server';
       });
   });
+
+  // Change Password Form
+  if (changePwdForm) {
+    changePwdForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var currentPassword = pwdCurrentInput.value;
+      var newPassword = pwdNewInput.value.trim();
+      var confirmPassword = pwdConfirmInput.value.trim();
+
+      function setPwdStatus(text, type) {
+        pwdStatusEl.textContent = text;
+        pwdStatusEl.className = 'save-status' + (type ? ' is-' + type : '');
+      }
+
+      if (!currentPassword) {
+        setPwdStatus('Vui lòng nhập mật khẩu hiện tại.', 'error');
+        return;
+      }
+      if (newPassword.length < 6) {
+        setPwdStatus('Mật khẩu mới phải có ít nhất 6 ký tự.', 'error');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        setPwdStatus('Xác nhận mật khẩu mới không khớp.', 'error');
+        return;
+      }
+
+      pwdSubmitBtn.disabled = true;
+      pwdSubmitBtn.textContent = 'Đang cập nhật...';
+      setPwdStatus('Đang xác thực và cập nhật mật khẩu...', '');
+
+      fetch(rb.buildApiUrl('api/change-password'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Auth-Token': authToken
+        },
+        body: JSON.stringify({
+          currentPassword: currentPassword,
+          newPassword: newPassword
+        })
+      })
+        .then(function (res) {
+          if (res.status === 401) {
+            showLogin('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+            return null;
+          }
+          return res.json().then(function (data) {
+            return { ok: res.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          if (!result) return;
+          if (!result.ok || !result.data.ok) {
+            setPwdStatus((result.data && result.data.error) || 'Đổi mật khẩu thất bại.', 'error');
+            return;
+          }
+          pwdCurrentInput.value = '';
+          pwdNewInput.value = '';
+          pwdConfirmInput.value = '';
+          var nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+          setPwdStatus('Đã đổi mật khẩu thành công lúc ' + nowStr + '.', 'success');
+        })
+        .catch(function (err) {
+          setPwdStatus('Lỗi kết nối server: ' + err.message, 'error');
+        })
+        .finally(function () {
+          pwdSubmitBtn.disabled = false;
+          pwdSubmitBtn.textContent = 'Cập nhật mật khẩu';
+        });
+    });
+  }
 
   // Auto-open if token exists in sessionStorage
   if (authToken) {

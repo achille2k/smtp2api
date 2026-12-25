@@ -41,6 +41,7 @@
         <button type="button" class="tab-btn is-active" data-tab="general">Cài đặt chung</button>
         <button type="button" class="tab-btn" data-tab="currencies">Tỷ giá ngoại tệ</button>
         <button type="button" class="tab-btn" data-tab="interest">Lãi suất tiền gửi</button>
+        <button type="button" class="tab-btn" data-tab="password">Đổi mật khẩu</button>
       </nav>
 
       <!-- Tab 1: General Settings -->
@@ -76,11 +77,6 @@
               <input id="cfg-refresh-interval" type="number" min="5" max="3600" class="form-input" value="30">
               <span class="form-hint">Mặc định: 30 giây (tối thiểu 5 giây).</span>
             </div>
-          </div>
-
-          <div class="form-group" style="margin-top: 8px;">
-            <label for="cfg-new-password">Đổi mật khẩu quản trị (tùy chọn)</label>
-            <input id="cfg-new-password" type="password" class="form-input" placeholder="Để trống nếu giữ nguyên mật khẩu hiện tại" autocomplete="new-password">
           </div>
         </div>
       </section>
@@ -120,6 +116,34 @@
             </div>
           </div>
           <div id="interest-list" class="sortable-list"></div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Change Password -->
+      <section id="panel-password" class="tab-panel hidden">
+        <div class="card" style="max-width: 560px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Đổi mật khẩu quản trị</h2>
+              <p class="card-subtitle">Mật khẩu mới được mã hóa SHA-256 và lưu trên server.</p>
+            </div>
+          </div>
+          <form id="change-password-form">
+            <div class="form-group">
+              <label for="pwd-current">Mật khẩu hiện tại</label>
+              <input id="pwd-current" type="password" class="form-input" placeholder="Nhập mật khẩu hiện tại..." autocomplete="current-password" required>
+            </div>
+            <div class="form-group">
+              <label for="pwd-new">Mật khẩu mới</label>
+              <input id="pwd-new" type="password" class="form-input" placeholder="Tối thiểu 6 ký tự..." autocomplete="new-password" required minlength="6">
+            </div>
+            <div class="form-group">
+              <label for="pwd-confirm">Xác nhận mật khẩu mới</label>
+              <input id="pwd-confirm" type="password" class="form-input" placeholder="Nhập lại mật khẩu mới..." autocomplete="new-password" required minlength="6">
+            </div>
+            <div id="pwd-status" class="save-status" style="min-height: 22px; margin-bottom: 14px;"></div>
+            <button id="pwd-submit-btn" type="submit" class="btn btn-primary">Cập nhật mật khẩu</button>
+          </form>
         </div>
       </section>
     </main>
