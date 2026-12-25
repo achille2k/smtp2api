@@ -47,16 +47,18 @@ body {
 }
 
 .login-badge {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin: 0 auto 16px;
   gap: 8px;
-  padding: 6px 12px;
+  padding: 6px 14px;
   border-radius: 999px;
   background: rgba(118, 188, 33, 0.14);
   color: var(--vcb-dark-green);
   font-size: 13px;
   font-weight: 700;
-  margin-bottom: 16px;
 }
 
 .login-title {
@@ -64,6 +66,7 @@ body {
   font-weight: 800;
   color: var(--vcb-dark-green);
   margin-bottom: 6px;
+  text-align: center;
 }
 
 .login-subtitle {
@@ -71,6 +74,7 @@ body {
   color: var(--text-secondary);
   margin-bottom: 24px;
   line-height: 1.5;
+  text-align: center;
 }
 
 .form-group {
